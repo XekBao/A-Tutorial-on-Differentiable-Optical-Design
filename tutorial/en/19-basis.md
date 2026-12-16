@@ -96,4 +96,4 @@ $$
 
 **Answer** Here the lateral coordinates stay fixed. In Chapter 18 the hit moved along a ray, introducing the factor $d_z/(d_z-z_xd_x-z_yd_y)$. The derivatives describe different physical questions.
 
-[Previous](18-mixed.md) · [Evaluation](../../trace_kernel.cu) · [Coefficient transform](../../patches.cu) · [Contents](README.md)
+[Previous](18-mixed.md) · [Evaluation](../../trace_kernel.cu) · [Coefficient transform](../../patches.cu) · [Contents](README.md) · [Next](20-density.md)

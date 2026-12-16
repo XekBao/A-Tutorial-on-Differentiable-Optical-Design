@@ -2,7 +2,7 @@
 
 # From one ray to a differentiable lens
 
-**MapleRay tutorial on differentiable optics** · 2026-12-16 · Experiments 01–14, 3D ray matrices and a 4f relay
+**MapleRay tutorial on differentiable optics** · 2026-12-16 · Experiments 01–18, 3D ray matrices and a 4f relay
 
 If we make the front of a lens more strongly curved, where will a marginal ray go? Will the spot shrink? To connect these questions, we have to find an intersection, refract the ray, follow it through the remaining surfaces and decide how to measure the spot.
 
@@ -31,6 +31,11 @@ We'll start by calculating one curvature update by hand, then follow PyTorch as 
 | [17 · Design variables](17-variable.md) | Update spline controls from a prescription | [12 · Optimization](../../reports/12-variable.md) |
 | [18 · Mixed variables](18-mixed.md) | Follow a ray through a fitted surface | [13 · Mixed optimization](../../reports/13-mixed.md) |
 | [19 · Cubic basis](19-basis.md) | Cache local polynomial coefficients | [14 · Spline evaluation](../../reports/14-basis.md) |
+| [20 · Grid density](20-density.md) | Balance error, memory and runtime | [15 · Grid sweep](../../reports/15-density.md) |
+| [21 · Adaptive knots](21-adaptive.md) | Refresh affected cells | [16 · Adaptive grids](../../reports/16-adaptive.md) |
+| [22 · Sparse gradients](22-sparse.md) | Select trainable heights | [17 · Sparse controls](../../reports/17-sparse.md) |
+| [23 · Direct evaluation](23-direct.md) | Trace without a polynomial cache | [18 · Direct sparse tracing](../../reports/18-direct.md) |
+| [24 · Order and tolerances](24-order.md) | Interpret high-order fits | [19 · Order sweep](../../reports/19-order.md) |
 
 **New to the topic?** Start with [Chapter 1](01-rays.md). **Already familiar with tracing?** Go straight to gradients in [Chapter 2](02-backward.md). The [interactive singlet lab](../../MapleRay-Lab.html) replays Experiments 01 and 02. Chapter 4 runs the triplet code directly. The linked lab and experiment reports are in Chinese.
 
@@ -60,6 +65,11 @@ For a given entry, identify the input column and then the output row. Matrices o
 | [Local derivative](17-variable.md) | 4,096×6 control Jacobian | Return gradients to selected variables |
 | [Local patch](18-mixed.md) | From 6×6 prescription to 4×4 patch | Compare curvature and decenter |
 | [Basis change](19-basis.md) | 4×4 controls to 4×4 coefficients | Pull gradients back to controls |
+| [Grid size](20-density.md) | 16 to 512 controls per axis | Locate a patch and estimate memory |
+| [Cell basis](21-adaptive.md) | Cell-specific 4×4 matrix | Locate all cells touched by an edit |
+| [Index map](22-sparse.md) | From a 4×4 patch to a short gradient | Skip inactive contributions |
+| [Direct weights](23-direct.md) | Reuse local weights for gradients | Compare cache and control bytes |
+| [Edge departure](24-order.md) | Fix edge amplitude | Compare RMS and peak error |
 
 Chapters 1 and 2 use the singlet from Experiment 01 and an incident height of 5 mm. Chapters 3, 4, 6 and 7 revisit the same skew ray at the first lens from Experiment 03. The complex-field example, reflected branch, apertures and 4f relay are teaching cases outside the original benchmarks.
 
@@ -90,6 +100,16 @@ For a detailed log of one chapter, run `.\.venv\Scripts\python.exe -B -m doctest
 | $J,L$ | Mean squared spot radius and scalar optimizer loss | J in mm², RMS displayed as $1000\sqrt J$ µm |
 
 ## Revision history
+
+- **2026-12-16** Added Chapter 24 on single and mixed aspheres.
+
+- **2026-12-16** Added Chapter 23 on direct sparse gradients without a polynomial cache.
+
+- **2026-12-16** Added Chapter 22 on sparse gradients and hit filtering.
+
+- **2026-12-16** Added Chapter 21 on adaptive knots and incremental updates.
+
+- **2026-12-16** Added Chapter 20 on control grid density and fitting error.
 
 - **2026-12-16** Added Chapter 19 on cubic basis functions and cached polynomials.
 

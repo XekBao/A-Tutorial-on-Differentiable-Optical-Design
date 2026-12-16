@@ -6,8 +6,8 @@ from fit_surface import axis
 def patch(c,xy):
     # Map the 22 mm domain of Experiment 12 to the original 21 mm basis.
     u = xy*(10.5/11)
-    i,a,da = axis(u[:1],64)
-    j,b,db = axis(u[1:],64)
+    i,a,da = axis(u[:1],len(c))
+    j,b,db = axis(u[1:],len(c))
     block = c[i[0,:,None],j[0,None,:]]
     z = a[0]@block@b[0]
     slope = torch.stack((da[0]@block@b[0],a[0]@block@db[0]))*(10.5/11)

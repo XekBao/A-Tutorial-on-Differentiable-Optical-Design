@@ -15,7 +15,7 @@ def check(status):
 
 
 class Module:
-    def __init__(self,device,rigid=False,basis=None):
+    def __init__(self,device,rigid=False,basis=None,grid_size=64):
         if os.name=='nt':
             lib = Path(torch.__file__).parent/'lib'
             rtc = ct.CDLL(str(next(lib.glob('nvrtc64_*_0.dll'))))
@@ -29,9 +29,15 @@ class Module:
             raise ValueError('Requires native FP64 atomicAdd')
         source = Path(__file__).with_name('trace_kernel.cu').read_bytes()
         if basis is not None:
+            adaptive = basis in ('nonuniform','nonuniform_direct')
+            if adaptive:
+                basis = 'D' if basis=='nonuniform' else 'C'
+                source = b'#define NONUNIFORM 1\n'+source
             if basis not in ('A','B','C','D'):
                 raise ValueError(basis)
-            source = ('#define BASIS '+str('ABCD'.index(basis)+1)+'\n').encode()+source
+            if type(grid_size) is not int or not 4<=grid_size<=512:
+                raise ValueError(grid_size)
+            source = (f'#define GRID_SIZE {grid_size}\n#define BASIS '+str('ABCD'.index(basis)+1)+'\n').encode()+source
             if basis=='D':
                 source += b'\n'+Path(__file__).with_name('patches.cu').read_bytes()
         if rigid:
@@ -57,12 +63,15 @@ class Module:
         self.funcs = {}
         tags = ('rigid',) if rigid else ('lens','lens_bs','xy','xy_bs','multi','multi_bs')
         if basis is not None:
-            tags = ('multi_bs','patches') if basis=='D' else ('multi_bs',)
-        for tag in tags:
-            for prefix in ('f_','b_'):
-                f = Ptr()
-                check(self.driver.cuModuleGetFunction(ct.byref(f),self.handle,(prefix+tag).encode()))
-                self.funcs[prefix+tag] = f
+            tags = (('multi_bs','refresh') if adaptive and basis=='D' else
+                    ('multi_bs','patches','refresh') if basis=='D' else ('multi_bs',))
+        names = [prefix+tag for tag in tags for prefix in ('f_','b_')]
+        if basis in ('C','D'):
+            names.extend(['b_selected','b_filtered'])
+        for name in names:
+            f = Ptr()
+            check(self.driver.cuModuleGetFunction(ct.byref(f),self.handle,name.encode()))
+            self.funcs[name] = f
 
     def launch(self,name,count,*args):
         values = [Ptr(t.data_ptr()) if t is not None else Ptr() for t in args]+[ct.c_int(count)]
@@ -72,9 +81,9 @@ class Module:
 
 
 @lru_cache(None)
-def module(index,rigid=False,basis=None):
+def module(index,rigid=False,basis=None,grid_size=64):
     with torch.cuda.device(index):
-        return Module(index,rigid,basis)
+        return Module(index,rigid,basis,grid_size)
 
 
 class Trace(torch.autograd.Function):
@@ -97,7 +106,7 @@ class Trace(torch.autograd.Function):
 
 class KernelSystem:
     """Fixed rays. Only the first surface, or single mirror, is trainable."""
-    def __init__(self,m,*,rigid=False,basis=None):
+    def __init__(self,m,*,rigid=False,basis=None,grid_size=64):
         self.lens = m.lens
         self.loss = m.loss
         self.p,self.d = (t.contiguous() for t in m.rays)
@@ -108,7 +117,7 @@ class KernelSystem:
             raise ValueError('Full warps and the Experiment 10 field/color layout required')
         self.cfg = (torch.cat([v.flatten() for v in (*m.faces,*m.indices_ratio)]
                               +[v[2:] for v in m.shifts]) if self.lens else m.c.new_zeros(1))
-        self.module = module(self.p.device.index,rigid,basis)
+        self.module = module(self.p.device.index,rigid,basis,grid_size)
 
     def tag(self,c):
         return ('lens' if self.lens else 'xy')+('_bs' if c.ndim==2 else '')

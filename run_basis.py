@@ -60,10 +60,10 @@ def prep_time(k,c):
     return times
 
 
-def bench(m,b):
+def bench(m,b,profile=False):
     f = torch.stack(m.faces)
     c = b.build(f,'D')
-    models = {v:BasisTrace(m,v) for v in 'ABCD'}
+    models = {v:BasisTrace(m,v,b.size) for v in 'ABCD'}
     direct = c.clone().requires_grad_()
     xy = m.all_splines(direct)
     ref, = torch.autograd.grad(m.loss(xy),direct)
@@ -74,6 +74,19 @@ def bench(m,b):
     out = dict(rays=models['A'].count,params=f.tolist(),fd=fd.tolist(),
                reference=native.tolist(),rms_um=float(m.loss(xy).sqrt()*1000),
                prepare_ms=prep_time(models['D'],c),modes={})
+    if profile:
+        from kernel_trace import MultiLens
+        from run_gpu_trace import memory
+        exact = MultiLens(m,6).detector(physical)
+        analytic, = torch.autograd.grad(m.loss(exact),physical)
+        delta = (xy-exact.detach()).norm(dim=-1)
+        out.update(size=b.size,samples=b.samples,analytic=analytic.tolist(),
+                   condition=float(torch.linalg.cond(b.B.cpu())),
+                   analytic_rms_um=float(m.loss(exact.detach()).sqrt()*1000),
+                   max_spot_um=float(delta.max()*1000),rms_spot_um=float(delta.square().mean().sqrt()*1000),
+                   controls_bytes=c.numel()*8,patch_bytes=6*(b.size-3)**2*16*8,
+                   fit_cache_bytes=sum(t.numel()*t.element_size()
+                                       for t in vars(b).values() if isinstance(t,torch.Tensor)))
     for mode in ('controls','physical'):
         graphs = {}
         rows = out['modes'][mode] = {}
@@ -81,11 +94,21 @@ def bench(m,b):
             project = k.prepare if mode=='controls' else lambda x,k=k:k.prepare(b.build(x,'D'))
             x = c if mode=='controls' else f
             reference = ref if mode=='controls' else native
+            if profile:
+                torch.cuda.synchronize()
+                before = torch.cuda.memory_allocated()
             graph = graphs[v] = Replay(k,x,project)
+            if profile:
+                graph_bytes = torch.cuda.memory_allocated()-before
             g = graph.grad
             delta = (graph.xy-xy).norm(dim=-1)
             row = dict(max_mm=delta.max().item(),rms_mm=delta.square().mean().sqrt().item(),
                        grad_relative=error(g,reference),grad_abs=(g-reference).abs().max().item())
+            if profile:
+                row.update(memory=memory(k,x.detach().requires_grad_(),project),graph_bytes=graph_bytes)
+                if mode=='physical':
+                    row.update(analytic_relative=error(g,analytic),
+                               analytic_columns=[error(g[:,j],analytic[:,j]) for j in range(6)])
             if mode=='physical':
                 row.update(fd_relative=error(g,fd),gradient=g.tolist(),
                            fd_by_column=[error(g[:,j],fd[:,j]) for j in range(6)])
@@ -111,7 +134,7 @@ def bench(m,b):
             r.update(summarize(samples[v]))
             print(out['rays'],mode,v,[round(t,5) for t in r['median_ms'][:4]],
                   r.get('grad_relative'),r.get('fd_relative'),flush=True)
-        del graphs,graph
+        del graphs,graph,g
     return out
 
 

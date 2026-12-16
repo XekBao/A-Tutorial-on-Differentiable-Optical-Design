@@ -1,5 +1,7 @@
 # MapleRay · 可微光学教程 / Differentiable optics
 
+实验 01–19 阶段总结 / Findings from experiments 01–19 · [中文](../reports/summary.md) / [English](../reports/summary-en.md)
+
 | [中文教程](zh-CN/README.md) | [English tutorial](en/README.md) |
 |---|---|
 | [01　用矩阵追一条光线](zh-CN/01-rays.md) | [01 · Tracing a ray with matrices](en/01-rays.md) |
@@ -22,5 +24,10 @@
 | [17　设计变量与拟合](zh-CN/17-variable.md) | [17 · Design variables and fitting](en/17-variable.md) |
 | [18　处方、拟合面与偏心](zh-CN/18-mixed.md) | [18 · Prescription, fitted surfaces and decenter](en/18-mixed.md) |
 | [19　三次基矩阵与预计算](zh-CN/19-basis.md) | [19 · Cubic basis and precomputation](en/19-basis.md) |
+| [20　选择控制网格密度](zh-CN/20-density.md) | [20 · Choosing control grid density](en/20-density.md) |
+| [21　自适应节点与局部刷新](zh-CN/21-adaptive.md) | [21 · Adaptive knots and local updates](en/21-adaptive.md) |
+| [22　稀疏控制点反传](zh-CN/22-sparse.md) | [22 · Sparse control gradients](en/22-sparse.md) |
+| [23　无缓存稀疏反传](zh-CN/23-direct.md) | [23 · Direct sparse gradients](en/23-direct.md) |
+| [24　阶数与面形容差](zh-CN/24-order.md) | [24 · Order and sag tolerances](en/24-order.md) |
 
 [实验与报告 / Experiments and reports](../README.md) · [双语示例检查 / Bilingual example checker](check.py)

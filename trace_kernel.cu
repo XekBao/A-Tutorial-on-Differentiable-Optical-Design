@@ -22,6 +22,10 @@ __device__ Surface asphere(const double* c,double x,double y){
     return {z,x*s,y*s,s+h*x*x,h*x*y,s+h*y*y};
 }
 // Experiment 14 specializes the same ray path at compile time.
+#ifndef GRID_SIZE
+#define GRID_SIZE 64
+#endif
+constexpr int CELLS=GRID_SIZE-3;
 #ifndef BASIS
 #define BASIS 2
 #endif
@@ -32,19 +36,30 @@ __device__ constexpr double basis_m(int r,int j){
 }
 #endif
 __device__ int surface_size(){
-    return BASIS==4 ? 61*61*16 : 4096;
+    return BASIS==4 ? CELLS*CELLS*16 : GRID_SIZE*GRID_SIZE;
 }
 __device__ int entry(int x,int y,int i,int j){
-    return BASIS==4 ? (61*x+y)*16+4*i+j : 64*(x+i)+y+j;
+    return BASIS==4 ? (CELLS*x+y)*16+4*i+j : GRID_SIZE*(x+i)+y+j;
 }
+// Experiment 16. Per face: 4*CELLS bin indices followed by rows
+// [left edge, reciprocal width, 16 polynomial coefficients] for each cell.
+constexpr int META=22*CELLS;
 struct Cubic {
     int i;
     double a[4],b[4],c[4];
-    __device__ Cubic(double x,double half){
-        double k=30.5/half,u=(x+half)*k;
+    __device__ Cubic(double x,double half,const double* axis){
+#ifdef NONUNIFORM
+        int bin=max(0,min(4*CELLS-1,(int)floor((x+11.)*(4*CELLS/22.))));
+        i=(int)axis[bin];
+        const double* row=axis+4*CELLS;
+        if(i+1<CELLS && x>=row[18*(i+1)]) i++;
+        double k=row[18*i+1],t=(x-row[18*i])*k;
+#else
+        double k=(0.5*CELLS)/half,u=(x+half)*k;
         // Guard out-of-domain probes against out-of-bounds memory access.
-        i=max(0,min(60,(int)floor(u)));
+        i=max(0,min(CELLS-1,(int)floor(u)));
         double t=u-i,s=1-t;
+#endif
 #if BASIS == 1
         // Triangular Cox-de Boor recurrence, including both spatial derivatives.
         #pragma unroll
@@ -74,7 +89,11 @@ struct Cubic {
             a[j]=b[j]=c[j]=0;
             #pragma unroll
             for(int q=0;q<4;q++){
+#ifdef NONUNIFORM
+                double w=axis[4*CELLS+18*i+2+4*q+j];
+#else
                 double w=basis_m(q,j);
+#endif
                 a[j]+=v[q]*w; b[j]+=dv[q]*w; c[j]+=dd[q]*w;
             }
 #else
@@ -84,8 +103,8 @@ struct Cubic {
 #endif
     }
 };
-__device__ Surface spline(const double* c,double x,double y,double half){
-    Cubic u(x,half),v(y,half);
+__device__ Surface spline(const double* c,double x,double y,double half,const double* axis){
+    Cubic u(x,half,axis),v(y,half,axis);
     Surface f={};
     #pragma unroll
     for(int i=0;i<4;i++){
@@ -124,7 +143,13 @@ template<bool lens,bool bs,bool multi>
 __device__ Surface eval(const double* c,const double* cfg,int j,V h){
     if(multi && j<cfg[60]) c+=j*(bs?surface_size():6);
     else if(j) return asphere(cfg+6*j,h.x,h.y);
-    if(bs) return spline(c,h.x,h.y,multi?11.:10.5);
+    if(bs) return spline(c,h.x,h.y,multi?11.:10.5,
+#ifdef NONUNIFORM
+                         cfg+61+j*META
+#else
+                         nullptr
+#endif
+                         );
     if(lens) return asphere(c,h.x,h.y);
     return polynomial(c,h.x,h.y);
 }
@@ -142,9 +167,9 @@ __device__ void accumulate(double* g,double val){
     if(!(threadIdx.x&31)) atomicAdd(g,val);
 }
 template<bool lens,bool bs>
-__device__ void scatter(double* g,const double* c,double x,double y,double w,double gx,double gy,double half){
+__device__ void scatter(double* g,const double* c,double x,double y,double w,double gx,double gy,double half,const double* axis=nullptr){
     if(bs){
-        Cubic u(x,half),v(y,half);
+        Cubic u(x,half,axis),v(y,half,axis);
         #pragma unroll
         for(int i=0;i<4;i++){
             #pragma unroll
@@ -175,6 +200,51 @@ __device__ void scatter(double* g,const double* c,double x,double y,double w,dou
         }
     }
 }
+#if BASIS >= 3
+// Experiment 17. Apply the adjoint of the local basis change before scatter.
+// The geometric adjoint always traverses the entire optical path.
+__device__ void weights4(const Cubic& u,const double* axis,double* a,double* b){
+    #pragma unroll
+    for(int i=0;i<4;i++){
+#if BASIS == 3
+        // Direct evaluation already applied M to both the powers and derivatives.
+        a[i]=u.a[i]; b[i]=u.b[i];
+#else
+        a[i]=b[i]=0;
+        #pragma unroll
+        for(int j=0;j<4;j++){
+#ifdef NONUNIFORM
+            double m=axis[4*CELLS+18*u.i+2+4*j+i];
+#else
+            double m=basis_m(j,i);
+#endif
+            a[i]+=m*u.a[j]; b[i]+=m*u.b[j];
+        }
+#endif
+    }
+}
+template<bool filter>
+__device__ void selected(double* grad,const int* slots,const unsigned char* active,
+                         const double* cfg,int face,V hit,double w,double gx,double gy){
+#ifdef NONUNIFORM
+    const double* axis=cfg+61+face*META;
+#else
+    const double* axis=nullptr;
+#endif
+    Cubic u(hit.x,11.,axis),v(hit.y,11.,axis);
+    if(filter && !active[(face*CELLS+u.i)*CELLS+v.i]) return;
+    double a[4],b[4],p[4],q[4];
+    weights4(u,axis,a,b); weights4(v,axis,p,q);
+    #pragma unroll
+    for(int i=0;i<4;i++){
+        #pragma unroll
+        for(int j=0;j<4;j++){
+            int id=slots[(face*GRID_SIZE+u.i+i)*GRID_SIZE+v.i+j];
+            if(id>=0) atomicAdd(grad+id,(w*a[i]+gx*b[i])*p[j]+gy*a[i]*q[j]);
+        }
+    }
+}
+#endif
 template<bool lens,bool bs,bool multi=false>
 __device__ void forward(const V* src,const V* dir,const double* c,const double* cfg,
                         double* xy,Record* path,int count){
@@ -212,9 +282,10 @@ __device__ void forward(const V* src,const V* dir,const double* c,const double* 
     if(multi && !(valid && t>0 && d.z>0)) xy[2*i]=__longlong_as_double(0x7ff8000000000000LL);
 }
 
-template<bool lens,bool bs,bool multi=false>
+template<bool lens,bool bs,bool multi=false,int sparse=0>
 __device__ void backward(const double* c,const double* cfg,const Record* path,
-                         const double* upstream,double* grad,int count){
+                         const double* upstream,double* grad,int count,
+                         const int* slots=nullptr,const unsigned char* active=nullptr){
     int i=blockIdx.x*blockDim.x+threadIdx.x;
     if(i>=count) return;
     int color=lens ? (i/(count/9))%3 : 0;
@@ -251,9 +322,17 @@ __device__ void backward(const double* c,const double* cfg,const Record* path,
         gh.x+=s.xx*gx+s.xy*gy;
         gh.y+=s.xy*gx+s.yy*gy;
         double w=dot(gh,d)/dot(r,d);
+#if BASIS >= 3
+        if(sparse) selected<sparse==2>(grad,slots,active,cfg,j,h,w,gx,gy);
+        else
+#endif
         if(multi && j<cfg[60]){
             int offset=j*(bs?surface_size():6);
-            scatter<lens,bs>(grad+offset,c+offset,h.x,h.y,w,gx,gy,11.);
+            scatter<lens,bs>(grad+offset,c+offset,h.x,h.y,w,gx,gy,11.
+#ifdef NONUNIFORM
+                             ,cfg+61+j*META
+#endif
+                             );
         }else if(j==0) scatter<lens,bs>(grad,c,h.x,h.y,w,gx,gy,10.5);
         gh=gh-r*w;
         go=gd+gh*ray.t;
@@ -269,3 +348,13 @@ PAIR(xy,false,false,false)
 PAIR(xy_bs,false,true,false)
 PAIR(multi,true,false,true)
 PAIR(multi_bs,true,true,true)
+#if BASIS >= 3
+extern "C" __global__ void b_selected(const double* c,const double* cfg,const Record* path,
+        const double* upstream,double* g,const int* slots,const unsigned char* active,int count){
+    backward<true,true,true,1>(c,cfg,path,upstream,g,count,slots,active);
+}
+extern "C" __global__ void b_filtered(const double* c,const double* cfg,const Record* path,
+        const double* upstream,double* g,const int* slots,const unsigned char* active,int count){
+    backward<true,true,true,2>(c,cfg,path,upstream,g,count,slots,active);
+}
+#endif

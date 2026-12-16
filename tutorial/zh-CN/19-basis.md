@@ -96,4 +96,4 @@ $$
 
 **答案**　本章固定横纵坐标，第 18 章让交点沿光线移动。需再乘 $d_z/(d_z-z_xd_x-z_yd_y)$。两种导数对应不同的物理问题。
 
-[上一章](18-mixed.md) · [求值](../../trace_kernel.cu) · [系数变换](../../patches.cu) · [目录](README.md)
+[上一章](18-mixed.md) · [求值](../../trace_kernel.cu) · [系数变换](../../patches.cu) · [目录](README.md) · [下一章](20-density.md)

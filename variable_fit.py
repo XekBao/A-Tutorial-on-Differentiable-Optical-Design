@@ -4,9 +4,13 @@ from fit_surface import basis, grid
 
 
 class Builder:
-    def __init__(self,device):
-        x = grid(512)
-        self.B = basis(x,64).to(device)
+    def __init__(self,device,size=64,samples=None):
+        self.size = size
+        self.samples = max(512,2*size) if samples is None else samples
+        if self.samples<2*size:
+            raise ValueError('Use at least two samples per control in this benchmark')
+        x = grid(self.samples)
+        self.B = basis(x,size).to(device)
         x = x*(11/10.5)  # cover sixth-surface Newton probes
         self.r = (x[:,None]**2+x[None,:]**2).to(device)
         self.P = self.solve()
@@ -39,7 +43,7 @@ class Builder:
             return f
         if mode in ('B','C'):
             p = self.solve() if mode=='B' else self.P
-            high = (f[:,2:]@self.powers.flatten(1)).view(-1,512,512)
+            high = (f[:,2:]@self.powers.flatten(1)).view(-1,self.samples,self.samples)
             return self.project(self.conic(f)[0]+high,p)
         if mode=='D':
             out = self.project(self.conic(f)[0],self.P)
@@ -49,7 +53,7 @@ class Builder:
             out = z+dc*delta[0]+dk*delta[1]
         else:
             raise ValueError(mode)
-        return out+(f[:,2:]@self.high).view(-1,64,64)
+        return out+(f[:,2:]@self.high).view(-1,self.size,self.size)
 
 
 class Variables:

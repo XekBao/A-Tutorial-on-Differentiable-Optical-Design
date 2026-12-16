@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="730" viewBox="0 0 1100 730"><rect width="1100" height="730" fill="#f8fafc"/><g font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="15" fill="#18344d"><text x="28" y="36" text-anchor="start" font-size="22" font-weight="bold">实验 15    /    控制网格密度与六面样条追迹</text>
+<text x="615" y="36" text-anchor="start" fill="#8057ad" font-weight="bold">A  递推</text>
+<text x="731" y="36" text-anchor="start" fill="#ad7311" font-weight="bold">B  展开</text>
+<text x="847" y="36" text-anchor="start" fill="#096b98" font-weight="bold">C  基矩阵</text>
+<text x="963" y="36" text-anchor="start" fill="#ce493c" font-weight="bold">D  预计算</text>
+<text x="35" y="89" text-anchor="start" font-weight="bold" font-size="17">20,736 条  /  完整前反传 (ms)</text>
+<path d="M85 314h410" stroke="#d6e0e8"/><text x="75" y="319" text-anchor="end" >0</text>
+<path d="M85 274h410" stroke="#d6e0e8"/><text x="75" y="279" text-anchor="end" >0.5</text>
+<path d="M85 234h410" stroke="#d6e0e8"/><text x="75" y="239" text-anchor="end" >1</text>
+<path d="M85 194h410" stroke="#d6e0e8"/><text x="75" y="199" text-anchor="end" >1.5</text>
+<path d="M85 154h410" stroke="#d6e0e8"/><text x="75" y="159" text-anchor="end" >2</text>
+<path d="M85 114h410" stroke="#d6e0e8"/><text x="75" y="119" text-anchor="end" >2.5</text>
+<text x="85" y="338" text-anchor="middle" >16</text>
+<text x="167" y="338" text-anchor="middle" >32</text>
+<text x="249" y="338" text-anchor="middle" >64</text>
+<text x="331" y="338" text-anchor="middle" >128</text>
+<text x="413" y="338" text-anchor="middle" >256</text>
+<text x="495" y="338" text-anchor="middle" >512</text>
+<polyline fill="none" stroke="#8057ad" stroke-width="2.7" points="85,185.14240169525146 167,187.4003210067749 249,187.45151901245117 331,187.21216106414795 413,186.8716802597046 495,185.79519653320312"/><circle cx="85" cy="185.14240169525146" r="4" fill="#8057ad"/><circle cx="167" cy="187.4003210067749" r="4" fill="#8057ad"/><circle cx="249" cy="187.45151901245117" r="4" fill="#8057ad"/><circle cx="331" cy="187.21216106414795" r="4" fill="#8057ad"/><circle cx="413" cy="186.8716802597046" r="4" fill="#8057ad"/><circle cx="495" cy="185.79519653320312" r="4" fill="#8057ad"/><polyline fill="none" stroke="#ad7311" stroke-width="2.7" points="85,233.47263717651367 167,238.55167770385742 249,238.71551895141602 331,238.4159984588623 413,238.2470407485962 495,237.40479850769043"/><circle cx="85" cy="233.47263717651367" r="4" fill="#ad7311"/><circle cx="167" cy="238.55167770385742" r="4" fill="#ad7311"/><circle cx="249" cy="238.71551895141602" r="4" fill="#ad7311"/><circle cx="331" cy="238.4159984588623" r="4" fill="#ad7311"/><circle cx="413" cy="238.2470407485962" r="4" fill="#ad7311"/><circle cx="495" cy="237.40479850769043" r="4" fill="#ad7311"/><polyline fill="none" stroke="#096b98" stroke-width="2.7" points="85,251.292799949646 167,259.031681060791 249,259.4412794113159 331,259.1955223083496 413,259.0444793701172 495,258.3763208389282"/><circle cx="85" cy="251.292799949646" r="4" fill="#096b98"/><circle cx="167" cy="259.031681060791" r="4" fill="#096b98"/><circle cx="249" cy="259.4412794113159" r="4" fill="#096b98"/><circle cx="331" cy="259.1955223083496" r="4" fill="#096b98"/><circle cx="413" cy="259.0444793701172" r="4" fill="#096b98"/><circle cx="495" cy="258.3763208389282" r="4" fill="#096b98"/><polyline fill="none" stroke="#ce493c" stroke-width="2.7" points="85,271.9750394821167 167,271.817599773407 249,270.3366413116455 331,264.2745580673218 413,238.15871858596802 495,125.14239692687988"/><circle cx="85" cy="271.9750394821167" r="4" fill="#ce493c"/><circle cx="167" cy="271.817599773407" r="4" fill="#ce493c"/><circle cx="249" cy="270.3366413116455" r="4" fill="#ce493c"/><circle cx="331" cy="264.2745580673218" r="4" fill="#ce493c"/><circle cx="413" cy="238.15871858596802" r="4" fill="#ce493c"/><circle cx="495" cy="125.14239692687988" r="4" fill="#ce493c"/><text x="575" y="89" text-anchor="start" font-weight="bold" font-size="17">331,776 条  /  完整前反传 (ms)</text>
+<path d="M625 314h410" stroke="#d6e0e8"/><text x="615" y="319" text-anchor="end" >0</text>
+<path d="M625 274h410" stroke="#d6e0e8"/><text x="615" y="279" text-anchor="end" >4</text>
+<path d="M625 234h410" stroke="#d6e0e8"/><text x="615" y="239" text-anchor="end" >8</text>
+<path d="M625 194h410" stroke="#d6e0e8"/><text x="615" y="199" text-anchor="end" >12</text>
+<path d="M625 154h410" stroke="#d6e0e8"/><text x="615" y="159" text-anchor="end" >16</text>
+<path d="M625 114h410" stroke="#d6e0e8"/><text x="615" y="119" text-anchor="end" >20</text>
+<text x="625" y="338" text-anchor="middle" >16</text>
+<text x="707" y="338" text-anchor="middle" >32</text>
+<text x="789" y="338" text-anchor="middle" >64</text>
+<text x="871" y="338" text-anchor="middle" >128</text>
+<text x="953" y="338" text-anchor="middle" >256</text>
+<text x="1035" y="338" text-anchor="middle" >512</text>
+<polyline fill="none" stroke="#8057ad" stroke-width="2.7" points="625,135.0267162322998 707,135.6908836364746 789,135.8188762664795 871,135.85040473937988 953,135.8598461151123 1035,135.66015625"/><circle cx="625" cy="135.0267162322998" r="4" fill="#8057ad"/><circle cx="707" cy="135.6908836364746" r="4" fill="#8057ad"/><circle cx="789" cy="135.8188762664795" r="4" fill="#8057ad"/><circle cx="871" cy="135.85040473937988" r="4" fill="#8057ad"/><circle cx="953" cy="135.8598461151123" r="4" fill="#8057ad"/><circle cx="1035" cy="135.66015625" r="4" fill="#8057ad"/><polyline fill="none" stroke="#ad7311" stroke-width="2.7" points="625,209.26544094085693 707,209.95263957977295 789,210.16127967834473 871,210.1628818511963 953,210.12656116485596 1035,209.9991979598999"/><circle cx="625" cy="209.26544094085693" r="4" fill="#ad7311"/><circle cx="707" cy="209.95263957977295" r="4" fill="#ad7311"/><circle cx="789" cy="210.16127967834473" r="4" fill="#ad7311"/><circle cx="871" cy="210.1628818511963" r="4" fill="#ad7311"/><circle cx="953" cy="210.12656116485596" r="4" fill="#ad7311"/><circle cx="1035" cy="209.9991979598999" r="4" fill="#ad7311"/><polyline fill="none" stroke="#096b98" stroke-width="2.7" points="625,238.99199867248535 707,240.12864017486572 789,240.32463932037354 871,240.35599851608276 953,240.31968021392822 1035,240.18672132492065"/><circle cx="625" cy="238.99199867248535" r="4" fill="#096b98"/><circle cx="707" cy="240.12864017486572" r="4" fill="#096b98"/><circle cx="789" cy="240.32463932037354" r="4" fill="#096b98"/><circle cx="871" cy="240.35599851608276" r="4" fill="#096b98"/><circle cx="953" cy="240.31968021392822" r="4" fill="#096b98"/><circle cx="1035" cy="240.18672132492065" r="4" fill="#096b98"/><polyline fill="none" stroke="#ce493c" stroke-width="2.7" points="625,259.81183910369873 707,259.90336084365845 789,259.71775913238525 871,259.000958442688 953,255.69343948364258 1035,237.19999933242798"/><circle cx="625" cy="259.81183910369873" r="4" fill="#ce493c"/><circle cx="707" cy="259.90336084365845" r="4" fill="#ce493c"/><circle cx="789" cy="259.71775913238525" r="4" fill="#ce493c"/><circle cx="871" cy="259.000958442688" r="4" fill="#ce493c"/><circle cx="953" cy="255.69343948364258" r="4" fill="#ce493c"/><circle cx="1035" cy="237.19999933242798" r="4" fill="#ce493c"/><text x="35" y="395" text-anchor="start" font-weight="bold" font-size="17">331,776 条  /  训练增量峰值 (MiB)</text>
+<path d="M85 620h410" stroke="#d6e0e8"/><text x="75" y="625" text-anchor="end" >0</text>
+<path d="M85 580h410" stroke="#d6e0e8"/><text x="75" y="585" text-anchor="end" >100</text>
+<path d="M85 540h410" stroke="#d6e0e8"/><text x="75" y="545" text-anchor="end" >200</text>
+<path d="M85 500h410" stroke="#d6e0e8"/><text x="75" y="505" text-anchor="end" >300</text>
+<path d="M85 460h410" stroke="#d6e0e8"/><text x="75" y="465" text-anchor="end" >400</text>
+<path d="M85 420h410" stroke="#d6e0e8"/><text x="75" y="425" text-anchor="end" >500</text>
+<text x="85" y="644" text-anchor="middle" >16</text>
+<text x="167" y="644" text-anchor="middle" >32</text>
+<text x="249" y="644" text-anchor="middle" >64</text>
+<text x="331" y="644" text-anchor="middle" >128</text>
+<text x="413" y="644" text-anchor="middle" >256</text>
+<text x="495" y="644" text-anchor="middle" >512</text>
+<polyline fill="none" stroke="#096b98" stroke-width="2.7" points="85,568.362109375 167,568.362109375 249,568.362109375 331,568.362109375 413,568.362109375 495,568.362109375"/><circle cx="85" cy="568.362109375" r="4" fill="#096b98"/><circle cx="167" cy="568.362109375" r="4" fill="#096b98"/><circle cx="249" cy="568.362109375" r="4" fill="#096b98"/><circle cx="331" cy="568.362109375" r="4" fill="#096b98"/><circle cx="413" cy="568.362109375" r="4" fill="#096b98"/><circle cx="495" cy="568.362109375" r="4" fill="#096b98"/><polyline fill="none" stroke="#ce493c" stroke-width="2.7" points="85,568.3125 167,568.115625 249,567.271875 331,563.712109375 413,537.944140625 495,423.449609375"/><circle cx="85" cy="568.3125" r="4" fill="#ce493c"/><circle cx="167" cy="568.115625" r="4" fill="#ce493c"/><circle cx="249" cy="567.271875" r="4" fill="#ce493c"/><circle cx="331" cy="563.712109375" r="4" fill="#ce493c"/><circle cx="413" cy="537.944140625" r="4" fill="#ce493c"/><circle cx="495" cy="423.449609375" r="4" fill="#ce493c"/><text x="575" y="395" text-anchor="start" font-weight="bold" font-size="17">331,776 条  /  对原生面的最大落点差 (μm，对数轴)</text>
+<path d="M625 620h410" stroke="#d6e0e8"/><text x="615" y="625" text-anchor="end" >0.0001</text>
+<path d="M625 580h410" stroke="#d6e0e8"/><text x="615" y="585" text-anchor="end" >0.001</text>
+<path d="M625 540h410" stroke="#d6e0e8"/><text x="615" y="545" text-anchor="end" >0.01</text>
+<path d="M625 500h410" stroke="#d6e0e8"/><text x="615" y="505" text-anchor="end" >0.1</text>
+<path d="M625 460h410" stroke="#d6e0e8"/><text x="615" y="465" text-anchor="end" >1</text>
+<path d="M625 420h410" stroke="#d6e0e8"/><text x="615" y="425" text-anchor="end" >10</text>
+<text x="625" y="644" text-anchor="middle" >16</text>
+<text x="707" y="644" text-anchor="middle" >32</text>
+<text x="789" y="644" text-anchor="middle" >64</text>
+<text x="871" y="644" text-anchor="middle" >128</text>
+<text x="953" y="644" text-anchor="middle" >256</text>
+<text x="1035" y="644" text-anchor="middle" >512</text>
+<polyline fill="none" stroke="#096b98" stroke-width="2.7" points="625,423.95066153628835 707,466.2904499271946 789,512.6443067047023 871,547.2577891322071 953,577.9017630332726 1035,611.2308239494367"/><circle cx="625" cy="423.95066153628835" r="4" fill="#096b98"/><circle cx="707" cy="466.2904499271946" r="4" fill="#096b98"/><circle cx="789" cy="512.6443067047023" r="4" fill="#096b98"/><circle cx="871" cy="547.2577891322071" r="4" fill="#096b98"/><circle cx="953" cy="577.9017630332726" r="4" fill="#096b98"/><circle cx="1035" cy="611.2308239494367" r="4" fill="#096b98"/><text x="550" y="687" text-anchor="middle" >横轴为每面每轴控制点数。上图直接对控制点求导，D 每轮重建。左下 A、B、C 重合，右下四种方法重合。</text>
+</g></svg>

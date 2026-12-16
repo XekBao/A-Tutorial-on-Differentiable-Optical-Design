@@ -1,5 +1,7 @@
 # MapleRay 实验与分析报告
 
+**实验 01–19 阶段总结 · [中文](reports/summary.md) / [English](reports/summary-en.md)**　求导方法、面形精度、GPU 性能与双求解器集成建议。
+
 **[从一条光线到可微镜头 · 中文教程](tutorial/zh-CN/README.md) | [From one ray to a differentiable lens · English](tutorial/en/README.md)**　从手算传播矩阵开始，逐步实现反向传播、真实曲面折射和 39 变量非球面优化。
 
 | 编号 | 报告 | 主要发现 | 数据快照 |
@@ -18,6 +20,31 @@
 | 12 | [可微拟合与实际优化](reports/12-variable.md) | 1 至 36 个变量的五种构面方式、梯度与收敛 | [优化](reports/data/variable_fit.json) · [对照](reports/data/variable_control.json) |
 | 13 | [混合参数统一反传](reports/13-mixed.md) | 六面镜头 36 至 57 个变量与正负视场验证 | [主实验](reports/data/mixed.json) · [对称训练](reports/data/symmetric.json) |
 | 14 | [四种 B-Spline 求值方法](reports/14-basis.md) | 递推、展开、基矩阵和局部幂系数预计算 | [计时和梯度](reports/data/basis.json) |
+| 15 | [控制网格密度与性能](reports/15-density.md) | 四种样条算法的追迹、反传、显存和梯度误差 | [网格扫描](reports/data/density.json) |
+| 16 | [自适应节点与局部刷新](reports/16-adaptive.md) | 比较非均匀网格和增量更新对六面追迹的影响 | [数据](reports/data/adaptive.json) |
+| 17 | [稀疏控制点反传](reports/17-sparse.md) | 64 至 1,572,864 个变量的集中与分散布局 | [数据](reports/data/sparse.json) |
+| 18 | [无缓存稀疏反传](reports/18-direct.md) | 直接读取控制高度与缓存局部幂系数的速度和显存比较 | [数据](reports/data/direct.json) |
+| 19 | [高阶非球面拟合极限](reports/19-order.md) | 20 mm 口径下按幅值与容差选择控制网格 | [数据](reports/data/order_edge.json) |
+
+## 运行实验 19
+
+运行 `run_order.py`。参阅[中文第 24 章](tutorial/zh-CN/24-order.md)和 [Chapter 24](tutorial/en/24-order.md)。
+
+## 运行实验 18
+
+使用实验 17 的 CUDA 环境运行 `run_direct.py`。参阅[中文第 23 章](tutorial/zh-CN/23-direct.md)和 [Chapter 23](tutorial/en/23-direct.md)。
+
+## 运行实验 17
+
+使用实验 16 的 CUDA 环境运行 `run_sparse.py`。参阅[中文第 22 章](tutorial/zh-CN/22-sparse.md)和 [Chapter 22](tutorial/en/22-sparse.md)。
+
+## 运行实验 16
+
+使用实验 15 的 CUDA 环境运行 `run_adaptive.py`。参阅[中文第 21 章](tutorial/zh-CN/21-adaptive.md)和 [Chapter 21](tutorial/en/21-adaptive.md)。
+
+## 运行实验 15
+
+使用实验 14 的 CUDA 环境运行 `run_density.py`。参阅[中文第 20 章](tutorial/zh-CN/20-density.md)和 [Chapter 20](tutorial/en/20-density.md)。
 
 ## 运行实验 14
 
