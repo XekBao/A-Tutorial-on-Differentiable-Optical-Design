@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MapleRay · 可微单透镜实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f40;--muted:#536b7d;--line:#dbe4ea;--teal:#00796f;--orange:#b84c20;--blue:#2464bb}
+body{margin:0;background:#f2f6f8;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1320px,96%);margin:auto}
+header{background:#112b3b;color:white}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{padding:15px 0}header strong{font-size:20px;letter-spacing:.3px}
+header i{display:inline-block;border-radius:90% 15%;background:#55d4be;width:14px;height:22px;transform:rotate(22deg);vertical-align:middle;margin-right:10px}
+header span{color:#bed4dd;font-size:13px}main{padding:16px 0 40px}
+section{background:white;border:1px solid var(--line);border-radius:13px;padding:17px 20px;min-width:0}
+h2,h3,p{margin:0}h2{font-size:17px}h3{font-size:15px}
+small,.muted{color:var(--muted);font-size:12px}
+select,button,input{font:inherit;accent-color:var(--teal);cursor:pointer}
+button,select{color:var(--ink);border:1px solid #cdd9de;background:white;border-radius:7px;padding:6px 11px}
+button{white-space:nowrap}.nowrap button{flex-shrink:0}button:hover,select:hover{border-color:var(--teal)}
+button.active,#play{background:var(--teal);color:white;border-color:var(--teal)}
+#back.active{background:var(--orange);border-color:var(--orange)}
+.controls{display:grid;grid-template-columns:1.7fr .6fr .8fr 1fr;gap:22px}
+.controls label{display:grid;gap:7px;align-content:start;font-weight:600}
+.controls select{width:100%}input{min-width:0;width:100%;margin:0}
+.nowrap{flex-wrap:nowrap}.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.numbers b{display:block;font-size:20px;font-weight:600}
+.grid{display:grid;grid-template-columns:2.35fr 1fr;gap:14px;margin:14px 0}
+svg{display:block;width:100%;overflow:visible}#path{margin-top:6px}
+#spot{max-width:315px;margin:0 auto}svg text{font:12px "Segoe UI","Microsoft YaHei",sans-serif;fill:#506a7c}
+.steps{display:flex;align-items:stretch;gap:9px;margin:16px 0}
+.steps button{flex:1;min-width:0;text-align:left;padding:10px 12px;background:#f7fafb}
+.steps button.selected{color:var(--mode);border-color:var(--mode);box-shadow:inset 0 -3px var(--mode)}
+.steps b{display:block;font-size:15px}.steps span{font:13px/2 Consolas,monospace}
+.steps i{align-self:center;color:var(--mode);font-size:20px}
+.detail{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;background:#f7fafb;border-radius:9px;padding:16px}
+.formula{font:italic 18px/1.8 Cambria,Georgia,serif;margin:8px 0;color:var(--mode);overflow-wrap:anywhere}
+#values{font:14px/1.9 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:9px 5px}td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:500}
+#trend{margin:10px 0}#trend circle{cursor:pointer}
+.tag{padding:3px 8px;background:#e5f4f2;color:#006c61;font-size:12px;border-radius:5px}
+@media(max-width:920px){.grid,.detail{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.steps{display:grid;grid-template-columns:repeat(3,1fr)}.steps i{display:none}.numbers{grid-template-columns:repeat(3,1fr)}.numbers b{font-size:17px}}
+@media(max-width:570px){.controls{grid-template-columns:1fr;gap:10px}section{padding:12px}.numbers,.steps{grid-template-columns:1fr 1fr}.steps span,td{font-size:11px}header span{display:none}#path{min-width:620px}.scroll{overflow-x:auto}h2{font-size:15px}}
+
+#network{margin:14px 0}
+.matrices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.layer{border:1px solid var(--line);border-radius:9px;padding:12px;background:#f8fafc;min-width:0}
+.mat{display:grid;grid-template-columns:1fr 1fr;border-left:2px solid #73929e;border-right:2px solid #73929e;border-radius:6px;text-align:center;margin:10px 0;font:16px/1.55 Consolas,monospace;color:var(--blue)}
+.layer p{font:13px/1.8 Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:970px){.matrices{grid-template-columns:1fr 1fr}}
+@media(max-width:570px){.matrices{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div><strong><i></i>MapleRay <span>　/　实验 02</span>　可微单透镜</strong><span>PyTorch · float64　　N-BK7　/　空气　　固定 d 线焦距</span></div></header>
+<main>
+<section>
+<div class="controls">
+<label><span class="row">优化试算 <strong id="stepText"></strong></span>
+<span class="row nowrap"><button id="play">播放</button><input type="range" min="0" value="0" id="step" aria-label="试算序号"><button id="end">终点</button></span></label>
+<label>视场角<select id="field"></select></label><label>波长<select id="wave"></select></label>
+<label><span class="row">入瞳高度 <b id="height"></b></span><input style="height:34px" type="range" min="0" max="23" value="22" id="ray"></label>
+</div>
+<div class="numbers" id="metrics"></div>
+</section>
+<div class="grid">
+<section><div class="row"><h2>子午光路 <small>　y–z 截面 · mm</small></h2><span class="tag" id="glass"></span></div>
+<div class="scroll"><svg viewBox="0 0 840 322" id="path" role="img" aria-label="光线经过两个折射面到达探测器"></svg></div>
+<div class="row muted"><span>实线为所选光线，淡线为同色光束。点击交点可查看公式。</span><b id="hit"></b></div></section>
+<section><div class="row"><h2>像面点列图</h2><span id="fieldRms" class="tag"></span></div>
+<svg id="spot" viewBox="0 0 300 280" role="img" aria-label="当前视场三色点列图"></svg>
+<div class="row muted" id="legend"></div><p class="note">零点为三色共同质心。圆环标出所选光线，坐标单位为 µm。</p></section>
+</div>
+<section id="exact" style="margin-bottom:14px">
+<div class="row"><h2>非近轴折射层 <small>　逐光线计算 3 × 3 投影矩阵</small></h2>
+<select id="face" aria-label="折射界面"><option value="0">前表面 · 空气 → 玻璃</option><option value="1" selected>后表面 · 玻璃 → 空气</option></select></div>
+<div class="detail" style="margin-top:12px">
+<div><h3>切平面投影　P = I − NNᵀ</h3>
+<div id="projection" class="mat" style="grid-template-columns:repeat(3,1fr)"></div>
+<div class="note" id="normal"></div></div>
+<div><h3>折射方向　D′ = V + W</h3>
+<div id="terms" style="line-height:2;font-family:Consolas,monospace;overflow-wrap:anywhere"></div></div></div>
+<p class="note">V = ηPD 是切向分量，W = N√(1 − V·V) 是法向分量。N 随球面交点变化。投影矩阵和分量由当前光线的追迹数据重算，D′ 为 PyTorch 输出。</p>
+<details class="note"><summary>查看球面求交的隐式反向传播</summary>
+<p>H = q + tD 为局部交点，满足 c(H·H) − 2Hᶻ = 0。给定上游梯度 G = ∂J/∂H，令 α = (G·D)/(N·D)，则 ∂J/∂q = G − αN，∂J/∂D = t(G − αN)，∂J/∂c = α(H·H)/2。这里只计算交点路径，法向直接依赖曲率的贡献由自动微分另行累加。</p></details>
+</section>
+<section id="network">
+<div class="row"><h2>近轴矩阵网络 <small>　同一镜片、同一条光线</small></h2><button id="matrixEnd">查看近轴优化终点</button><label><input type="checkbox" id="overlay" checked style="width:auto"> 光路叠加近轴虚线</label></div>
+<p class="note">输入 s₀ = (y, nθ)ᵀ，角度用弧度，折射率相对空气。四层按顺序相乘，s₄ = M₄ M₃ M₂ M₁ s₀。每层正向 sᵢ = Mᵢ sᵢ₋₁，反向 ∇sᵢ₋₁ J = Mᵢᵀ ∇sᵢ J。下方 ∇J 是对该层输出的梯度。</p>
+<div id="inputState" class="note"></div>
+<div class="matrices" id="layers"></div>
+<div class="scroll"><table><thead><tr><th>当前试算</th><th>落点 y · mm</th><th>综合 RMS · µm</th><th>dJ/dc₁ · mm³</th><th>∂J/∂g · mm</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p class="note" id="matrixResult"></p>
+<details class="note"><summary>矩阵元素怎样变成可训练的物理量？</summary>
+<p>传播层 B = d/n，折射层 C = −(n₂ − n₁)c。每一层的权重梯度为 ∂J/∂Mᵢ = Σ (∇sᵢ J) sᵢ₋₁ᵀ，求和覆盖同色光线与两个横向方向。再乘以矩阵元素对参数的导数，累加所有受该参数影响的层和波长。</p>
+<p>焦距 f 固定时，c₂ = [c₁ − 1/(f(n−1))] / [1 − T(n−1)c₁/n]，此处 n 取 d 线折射率。因此 c₁ 同时影响第 1 和第 3 层。传播层和折射层的行列式均为 1。</p>
+</details></section>
+<section id="graph">
+<div class="row"><h2>非近轴计算图 · 隐式反传 <small>　点击节点查看公式和数值</small></h2>
+<div><button id="front" class="active">前向传播 →</button> <button id="back">← 反向传播</button></div></div>
+<div id="steps" class="steps"></div>
+<div class="detail"><div><h3 id="title"></h3><div class="formula" id="formula"></div><p id="explain"></p></div><div><h3 id="valueTitle"></h3><div id="values"></div></div></div>
+<p class="note" id="tip"></p>
+</section>
+<div class="grid">
+<section><h2>梯度如何汇总</h2><div class="scroll"><table><thead><tr><th>物理参数</th><th>所选光线的贡献</th><th>全部光线求和</th><th>单位</th></tr></thead><tbody id="gradTable"></tbody></table></div>
+<p class="note">前表面曲率 c₁ 变化时，后表面曲率 c₂ 随之改变。前两行分别给出直接路径和通过 c₂ 传回的路径。各光线的贡献已包含全局平均权重。</p>
+<p class="note">显示 J = RMS²（mm²）的物理参数梯度。求解器使用 100 J 和有界参数 u、v，按链式法则换算后由 L-BFGS 选择方向与步长。</p></section>
+<section><div class="row"><h2>试算轨迹</h2><small>综合 RMS · µm</small></div><svg id="trend" viewBox="0 0 330 142"></svg>
+<p class="note">点击圆点切换试算。曲线包含线搜索的试探点，起点是原镜片的最佳像面。页面回放训练采样，复测数据见 results.json。</p></section>
+</div>
+<p class="muted" id="footer"></p>
+</main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id), frames=D.frames, last=frames.length-1;
+const colors=['#2867ce','#008770','#db5446'],fmt=(x,n=3)=>x.toFixed(n), sci=x=>x.toExponential(4);
+const line=(x,y,u,v,c,w=1,extra='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>';
+const txt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>';
+const circle=(x,y,r,c,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+extra+'/>';
+const poly=(pts,c,w=1,extra='')=>'<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>';
+const options=(el,list,i)=>{$(el).innerHTML=list.map((x,j)=>'<option value="'+j+'">'+x+'</option>').join('');$(el).value=i};
+options('field',D.angles.map(x=>x+'°'),2);options('wave',D.waves.map(x=>fmt(x*1000,1)+' nm'),1);
+$('step').max=last;
+let stage=2,reverse=false,timer=null,showMatrix=false;
+function drawPath(f,F,W,R){
+ const X=z=>252+z*11.2,Y=y=>160-y*11.2,C=colors[W],det=D.thickness+f.gap;
+ const surface=(c,z)=>Array.from({length:101},(_,i)=>{let y=D.radius*(i-50)/50;return [X(z+c*y*y/(1+Math.sqrt(1-c*c*y*y))),Y(y)]});
+ let svg='';
+ for(let i=-20;i<=50;i+=5) svg+=line(X(i),30,X(i),286,'#edf2f5')+txt(X(i),306,i);
+ for(let j=-10;j<=10;j+=5) svg+=line(X(-20),Y(j),X(50),Y(j),j?'#edf2f5':'#9eb0bc',1,'stroke-dasharray="4 3"')+txt(21,Y(j)+4,j,'end');
+ const shape=surface(f.c1,0).concat(surface(f.c2,D.thickness).reverse());
+ svg+='<polygon points="'+shape.map(p=>p.join(',')).join(' ')+'" fill="#def2f4" stroke="#357b8a" stroke-width="1.6"/>';
+ svg+=line(X(det),35,X(det),282,'#48677d',2)+txt(X(det),21,'像面')+txt(X(2.5),21,'N-BK7')+txt(X(-14),21,'平行入射')+txt(X(50)+12,306,'z','start');
+ const path=r=>{
+  let v=k=>f.values[k][F][W][r],h=f.pupil[r];
+  return [[X(-20),Y(h-20*Math.tan(D.angles[F]*Math.PI/180))],...[v('p1'),v('p2')].map(p=>[X(p[2]),Y(p[1])]),[X(det),Y(v('xy')[1])]]};
+ for(let i=0;i<24;i++)if(i!==R)svg+=poly(path(i),C,1,'opacity=".22"');
+ let pts=path(R);
+ if($('overlay').checked){
+  let m=f.abcd.states.map(a=>a[F][W][R][0]);
+  svg+=poly([pts[0],[X(0),Y(m[0])],[X(D.thickness),Y(m[1])],[X(det),Y(m[3])]],'#9433ae',2,'stroke-dasharray="5 4"');
+ }
+ svg+=poly(pts,C,2.4,'opacity=".72"');
+ pts.slice(1).forEach(([x,y],i)=>{
+   const j=[1,3,4][i],active=stage===j||stage===j-1&&j!==4;
+   svg+=circle(x,y,active?6:4,reverse?'#be5425':C,'stroke="white" stroke-width="1.6" style="cursor:pointer" data-node="'+j+'"');
+   svg+=txt(x+(i===0?-15:14),y+(f.pupil[R]>0?-12:20),['P₁','P₂','Q'][i]);
+ });
+ $('path').innerHTML=svg;
+ $('path').querySelectorAll('[data-node]').forEach(e=>e.onclick=()=>{stage=+e.dataset.node;render()});
+}
+function drawSpot(f,F,W,R){
+ const points=f.spots[F],range=Math.max(25,Math.ceil(Math.max(...points.flat(2).map(Math.abs))/25)*25);
+ const x=a=>153+116*a/range,y=a=>132-116*a/range;
+ let s='';
+ for(let a of [-range,-range/2,0,range/2,range]){
+  const c=a?'#e7eef1':'#99aeb9';s+=line(x(a),16,x(a),248,c)+line(37,y(a),269,y(a),c);
+  if(a===0||Math.abs(a)===range)s+=txt(x(a),267,a)+txt(32,y(a)+4,a,'end');
+ }
+ points.forEach((list,i)=>list.forEach(([a,b])=>s+=circle(x(a),y(b),i===W?1.7:1.25,colors[i],'opacity="'+(i===W?.85:.35)+'"')));
+ let [a,b]=points[W][f.pick[R]];
+ s+=circle(x(a),y(b),5.5,'none','stroke="#122f42" stroke-width="1.8"');
+ $('spot').innerHTML=s;
+ $('legend').innerHTML=D.waves.map((w,i)=>'<span style="color:'+colors[i]+'">● '+fmt(w*1000,1)+' nm</span>').join('');
+}
+function network(f,F,W,R){
+ const a=f.abcd,labels=['前表面折射','玻璃内传播','后表面折射','空气中传播'];
+ const pair=p=>'('+p.map(x=>fmt(x,5)).join(', ')+')';
+ $('inputState').textContent='当前输入 s₀ = '+pair([f.pupil[R],D.angles[F]*Math.PI/180])+'　·　矩阵按当前波长显示，紫色虚线表示近轴预测。';
+ $('layers').innerHTML=a.matrices.map((m,i)=>'<div class="layer"><b>M'+(i+1)+'　'+labels[i]+'</b><div class="mat">'+m[W].flat().map(x=>'<span>'+([0,1].includes(x)?x:fmt(x,6))+'</span>').join('')+'</div><p>s'+(i+1)+' = '+pair(a.states[i][F][W][R])+'</p><p style="color:#b84c20">∇J = ('+a.adjoints[i][F][W][R].map(x=>x.toExponential(2)).join(', ')+')</p></div>').join('');
+ $('comparison').innerHTML=[['近轴 ABCD',a.states[3][F][W][R][0],a],['精确球面追迹',f.values.xy[F][W][R][1],f]].map(([name,y,m])=>'<tr><td>'+name+'</td><td>'+fmt(y,6)+'</td><td>'+fmt(m.rms)+'</td><td>'+sci(m.dc)+'</td><td>'+sci(m.dg)+'</td></tr>').join('');
+ $('matrixResult').textContent='单独训练矩阵网络后，它预测的综合 RMS 为 '+fmt(D.matrix.abcd.rms,2)+' µm。将同一组参数送入精确追迹得到 '+fmt(D.matrix.rms,2)+' µm。保留该镜片，用精确模型重新调焦后为 '+fmt(D.refocus,2)+' µm。直接训练精确模型后为 '+fmt(frames[last].rms,2)+' µm。';
+}
+function graph(f,F,W,R){
+ const v=k=>f.values[k][F][W][R],g=k=>f.grads[k][F][W][R],vec=(a,grad=false)=>'('+a.map(x=>grad?sci(x):fmt(x,6)).join(', ')+')';
+ const keys=['p1','d1','p2','d2','xy'],names=['前表面求交','第一次折射','后表面求交','第二次折射','像面落点','均方半径 J'];
+ const symbols=['P₁','D₁','P₂','D₂','Q','J'],j=stage,k=keys[j],sym=symbols[j],isHit=j===0||j===2;
+ let buttons=names.map((name,i)=>{
+   let value=i===5?(reverse?'1':sci((f.rms/1000)**2)):reverse?sci(g(keys[i])[1]):fmt(v(keys[i])[1],5);
+   return '<button data-stage="'+i+'" class="'+(i===stage?'selected':'')+'"><b>'+name+'</b><span>'+(reverse?'∂J/∂':'')+symbols[i]+(i===5?'':'ᵧ')+' = '+value+'</span></button>'
+ });
+ $('graph').style.setProperty('--mode',reverse?'var(--orange)':'var(--teal)');
+ $('front').classList.toggle('active',!reverse);$('back').classList.toggle('active',reverse);
+ $('steps').innerHTML=buttons.join('<i>'+(reverse?'←':'→')+'</i>');
+ $('steps').querySelectorAll('button').forEach(e=>e.onclick=()=>{stage=+e.dataset.stage;render()});
+ let formula,explain,values;
+ const t=D.thickness+f.gap,p=v('p2'),d=v('d2'),q=v('xy'),mean=f.centroid[F],eta=j===1?1/D.indices[W]:D.indices[W];
+ if(j===5){
+   formula=reverse?'∂J / ∂J = 1　　Q̄ᵢ = 2 (Qᵢ − μ<sub>f</sub>) / N':'μ<sub>f</sub> = mean<sub>λ,r</sub> Q　　J = Σᵢ ‖Qᵢ − μ<sub>f(i)</sub>‖² / N';
+   explain=reverse?'反传从标量 J 的单位梯度开始。同一视场的偏移量之和为零，所以质心求导的附加项相消。':'每个视场共用一个三色质心。全部视场、波长、瞳面采样点等权，综合 RMS 为 √J。';
+   values=['N = '+D.count,'μ = '+vec(mean)+' mm','J = '+sci((f.rms/1000)**2)+' mm²','∂J/∂Q = '+vec(g('xy'),true)];
+ }else if(j===4){
+   formula=reverse?'P̄₂ = (Q̄, −Q̄ · D₂,xy / D₂,z)　　D̄₂ = t P̄₂<br>∂Jᵢ/∂g = Q̄ · D₂,xy / D₂,z':'t = (T + g − P₂,z) / D₂,z<br>Q = P₂,xy + t D₂,xy';
+   explain=reverse?'像面距离 g 改变了光线传播长度。向量内积将两个横向分量对 g 的敏感度合并。':'T 是中心厚度，g 是后顶点到探测器的空气间隔。求出到像面的距离后，取交点的 x、y 分量。';
+   values=['t = '+fmt((t-p[2])/d[2],6)+' mm','Q = '+vec(q)+' mm','∂J/∂Q = '+vec(g(k),true),'∂Jᵢ/∂g = '+sci(g('gap')[0])];
+ }else{
+   let idx=j<2?1:2,curv=idx===1?f.c1:f.c2;
+   if(isHit){
+     formula=reverse?'F = c ‖H‖² − 2H<sub>z</sub> = 0<br>∂t/∂c = ‖H‖² / (2 N · D<sub>in</sub>)':'b = D<sub>in,z</sub> − c A · D<sub>in</sub>　　k = c ‖A‖² − 2A<sub>z</sub><br>t = k / (b + √(b² − ck))　　P = O + t D<sub>in</sub>';
+     explain=reverse?'H 是交点相对顶点的位置。固定入射光线，对球面方程隐式求导得到交点移动量。总曲率梯度还包括法向随曲率变化的直接项。':'A 是入射起点 O 相对当前顶点的位置。代入球面方程，选择顶点一侧的交点。D 为单位方向向量。';
+   }else{
+     formula=reverse?'D̄<sub>in</sub> += (∂D<sub>out</sub>/∂D<sub>in</sub>)ᵀ D̄<sub>out</sub><br>N̄ = (∂D<sub>out</sub>/∂N)ᵀ D̄<sub>out</sub>':'N = e<sub>z</sub> − c H　　V = η (I − NNᵀ) D<sub>in</sub><br>D<sub>out</sub> = V + √(1 − V · V) N';
+     explain=reverse?'折射对入射方向和法向都敏感。PyTorch 做雅可比转置与上游梯度的乘积，法向路径继续传回交点和曲率。':'H 是交点相对顶点的位置。N 指向出射介质，η 为入射与出射折射率之比。代入矢量斯涅尔定律后归一化。';
+   }
+   values=['c'+idx+' = '+fmt(curv,7)+' mm⁻¹',sym+' = '+vec(v(k))+(isHit?' mm':''),'∂J/∂'+sym+' = '+vec(g(k),true),isHit?'zᵥ = '+(idx===1?0:D.thickness)+' mm':'η = '+fmt(eta,7)];
+ }
+ $('title').textContent=names[j]+' · '+(reverse?'反向传播':'前向传播');$('valueTitle').textContent='所选光线 · '+(j===5||j===4?'(x, y)':'(x, y, z)');
+ $('formula').innerHTML=formula;$('explain').textContent=explain;$('values').innerHTML=values.join('<br>');
+ $('tip').textContent=reverse?'从右向左读。上横线表示 J 对节点的梯度，卡片显示 y 分量。每条分支的贡献都要相加，射线本身仍从左向右传播。':'从左向右读。卡片显示 y 分量，P 是位置，D 是单位方向。切换到反向传播可查看各节点对目标的影响。';
+ const a=g('c1')[0],b=g('c2')[0]*f.ratio,B=f.dc2*f.ratio;
+ $('gradTable').innerHTML=[['前表面直接项',a-b,f.dc-B,'mm³'],['后表面联动项 × '+fmt(f.ratio,4),b,B,'mm³'],['dJ/dc₁ · 合计',a,f.dc,'mm³'],['∂J/∂g · 像面间隔',g('gap')[0],f.dg,'mm']].map(([label,u,v,unit])=>'<tr><td>'+label+'</td><td>'+sci(u)+'</td><td>'+sci(v)+'</td><td>'+unit+'</td></tr>').join('');
+}
+function trend(index){
+ const values=frames.map(f=>f.rms),hi=Math.max(...values),lo=Math.min(...values),x=i=>58+254*i/Math.max(last,1),y=a=>115-95*(a-lo)/(hi-lo||1);
+ let s=txt(49,24,fmt(hi,1),'end')+txt(49,119,fmt(lo,1),'end')+line(58,115,312,115,'#ccd8dd')+line(58,20,312,20,'#ccd8dd')+poly(values.map((a,i)=>[x(i),y(a)]),'#638692',1.6);
+ values.forEach((a,i)=>s+=circle(x(i),y(a),i===index?5:3.6,i===index?'#db592b':'#008174','data-index="'+i+'"'));
+ $('trend').innerHTML=s+txt(58,137,'起点')+txt(312,137,'终点');
+ $('trend').querySelectorAll('circle').forEach(e=>e.onclick=()=>{stop();$('step').value=e.dataset.index;render()});
+}
+function exact(f,F,W,R){
+ const back=+$('face').value, get=k=>f.values[k][F][W][R],ang=D.angles[F]*Math.PI/180;
+ const d=back?get('d1'):[0,Math.sin(ang),Math.cos(ang)], h=get(back?'p2':'p1').slice();
+ if(back) h[2]-=D.thickness;
+ const n=h.map((x,i)=>Number(i===2)-(back?f.c2:f.c1)*x), eta=back?D.indices[W]:1/D.indices[W];
+ const P=n.map((a,i)=>n.map((b,j)=>Number(i===j)-a*b));
+ const dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
+ const v=P.map(row=>eta*dot(row,d)), w=n.map(x=>x*Math.sqrt(1-dot(v,v)));
+ const vec=a=>'('+a.map(x=>fmt(x,5)).join(', ')+')';
+ $('projection').innerHTML=P.flat().map(x=>'<span>'+fmt(x,5)+'</span>').join('');
+ $('normal').textContent='N = '+vec(n)+'　η = '+fmt(eta,6);
+ $('terms').innerHTML=['D = '+vec(d),'V = '+vec(v),'W = '+vec(w),'D′ = '+vec(get(back?'d2':'d1'))].join('<br>');
+}
+$('face').onchange=render;
+function render(){
+ const i=+$('step').value,f=showMatrix?D.matrix:frames[i],F=+$('field').value,W=+$('wave').value,R=+$('ray').value;
+ $('stepText').textContent=showMatrix?'矩阵终点':(i+1)+' / '+frames.length;
+ $('matrixEnd').textContent=showMatrix?'返回精确模型试算':'查看近轴优化终点';
+ $('matrixEnd').classList.toggle('active',showMatrix);
+ $('height').textContent=fmt(f.pupil[R],2)+' mm';
+ $('metrics').innerHTML=[['综合 RMS · µm',f.rms],['前表面 R₁ · mm',1/f.c1],['后表面 R₂ · mm',1/f.c2],['像面间隔 g · mm',f.gap],['有效焦距 · mm',D.efl]].map(([s,x])=>'<div><small>'+s+'</small><b>'+fmt(x)+'</b></div>').join('');
+ $('glass').textContent='相对折射率 '+fmt(D.indices[W],6);
+ $('hit').textContent='像高 y = '+fmt(f.values.xy[F][W][R][1],5)+' mm';
+ $('fieldRms').textContent='RMS '+fmt(f.fields[F],2)+' µm';
+ exact(f,F,W,R);drawPath(f,F,W,R);drawSpot(f,F,W,R);network(f,F,W,R);graph(f,F,W,R);trend(showMatrix?-1:i);
+}
+function stop(){showMatrix=false;clearInterval(timer);timer=null;$('play').textContent='播放'}
+$('play').onclick=()=>{
+ if(timer){stop();return}showMatrix=false;
+ if(+$('step').value===last)$('step').value=0;
+ render();$('play').textContent='暂停';
+ timer=setInterval(()=>{$('step').stepUp();render();if(+$('step').value===last)stop()},1100);
+};
+$('end').onclick=()=>{stop();$('step').value=last;render()};
+$('matrixEnd').onclick=()=>{let next=!showMatrix;stop();showMatrix=next;render()};
+$('overlay').onchange=render;
+$('step').oninput=()=>{stop();render()};
+for(const id of ['field','wave','ray'])$(id).oninput=render;
+$('front').onclick=()=>{reverse=false;render()};$('back').onclick=()=>{reverse=true;render()};
+$('footer').textContent='每次试算追迹 '+D.count+' 条光线 · 3 视场 × 3 波长 × 12 等面积环 × 24 方位角 · 可选 24 条子午光线 · 入瞳直径 16 mm · 中心厚度 5 mm';
+render();
+</script></body></html>
+

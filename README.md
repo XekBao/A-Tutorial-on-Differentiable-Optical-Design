@@ -1,0 +1,81 @@
+# MapleRay 实验与分析报告
+
+**[从一条光线到可微镜头 · 中文教程](tutorial/zh-CN/README.md) | [From one ray to a differentiable lens · English](tutorial/en/README.md)**　从手算传播矩阵开始，逐步实现反向传播、真实曲面折射和 39 变量非球面优化。
+
+| 编号 | 报告 | 主要发现 | 数据快照 |
+| --- | --- | --- | --- |
+| 01 | [近轴矩阵和精确追迹优化单透镜](reports/01-singlet.md) | 精确优化使最佳调焦基准的 RMS 降低 30.47% | [单片](reports/data/singlet.json) |
+| 02 | [非近轴投影矩阵与球面隐式反传](reports/02-matrix.md) | 两种精确模型结果一致，球面解析解下原自动微分最快 | [单片](reports/data/singlet.json) |
+| 03 | [六面十阶非球面镜头的 Newton 反传成本](reports/03-newton.md) | 39 个变量，隐式微分节省约 29% 的完整优化时间 | [三片](reports/data/triplet.json) |
+| 04 | [非对称光阑与可微光线瞄准](reports/04-aiming.md) | 对比均匀硬裁光、展开瞄准、隐式瞄准和自适应软边 | [光阑](reports/data/aiming.json) |
+
+## 运行实验 04
+
+沿用实验 03 的归档处方，无需同级 MapleRay 源码。[双语教程目录](tutorial/README.md)按语言分组，最新教程为[中文第 9 章](tutorial/zh-CN/09-aiming.md)和 [Chapter 9](tutorial/en/09-aiming.md)。
+
+~~~powershell
+.\.venv\Scripts\python.exe -B run_aiming.py
+.\.venv\Scripts\python.exe -B tutorial\check.py
+~~~
+
+## 运行实验 03
+
+按下方环境说明安装依赖，在当前目录运行。完整命令会读取同级 MapleRay 源码，删除 --mapleray 选项可仅运行本项目。输出为 triplet_results.json。报告引用的快照独立保存在 reports/data。
+
+~~~powershell
+.\.venv\Scripts\python.exe -B run_triplet.py --mapleray
+~~~
+
+## 实验 01 和 02 的单片回放
+
+
+双击 **MapleRay-Lab.html** 浏览离线回放。上方滑块选择试算、视场、波长和入瞳高度。紫色虚线是近轴矩阵预测，点列图显示精确追迹。向下查看四个矩阵层，或在精确追迹计算图中切换前向与反向并点击节点。数据由 PyTorch 预先生成，页面内没有求解器。
+
+## 复现
+
+Windows PowerShell，Python 3.12，当前目录为 MapleRay-Experiments。已建好本地环境时，直接从第三行开始。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest -v
+.\.venv\Scripts\python.exe -B experiment.py --mapleray
+.\.venv\Scripts\python.exe build_viewer.py
+```
+
+没有同级 MapleRay 源码时去掉 `--mapleray`。实验脚本会覆盖当前目录的 results.json，生成器会用 viewer.html 模板重建 MapleRay-Lab.html。独立环境使用 CPU 双精度。主项目保持只读。
+
+## 实验设计
+
+- 以 MapleRay 顺序追迹测试中的双凸 N-BK7 单片为起点，半径 +45 / −45 mm，中心厚度 T = 5 mm，镜片半口径 10 mm。在前顶点平面固定半径 8 mm 的入射光束。轴向坐标 z 向右为正。
+- 无限远物体，0°、3°、6° 视场，486.1、587.6、656.3 nm，等权。光线穿过 z = 0 处的圆形采样瞳，沿入射方向回推到 z = −20 mm 发射。材料常量来自 MapleRay 内置玻璃与空气折射率之比。
+- 每个视场对全部波长求一个共同质心 μ。目标 J 是所有光线的 ‖Q − μ‖² 均值。综合 RMS 为 √J。训练每个场色使用 12 × 24 条等面积环光线，复测使用独立旋转的 48 × 72 条，共 31,104 条。两者共享场色，只检验瞳面采样变化。
+- 固定 d 线近轴焦距 f，令 n 为该线折射率，c = 1/R。由厚透镜公式解出 c₂ = [c₁ − 1/(f(n−1))] / [1 − T(n−1)c₁/n]。优化时 c₁ = 1/45 + 0.02 tanh(u)，像面间隔 g = g₀ + 4 tanh(v)，单位为 mm 和其倒数。
+- 基准 g₀ 是原镜片在精确模型下的最小均方半径像面。固定镜片时，去质心落点随 g 仿射变化，写作 A + Δg B，可直接求得 Δg = −Σ(A·B)/Σ(B·B)。避免单靠重新调焦制造优化收益。
+- 三个优化模型都从 u = v = 0 开始。L-BFGS 对 100 J 做强 Wolfe 线搜索。回放保留精确模型的每次目标求值，包括未接受的试探点。页面的梯度针对未缩放的 J 和物理参数。
+- 精确追迹保留球面求交、法向和矢量折射的完整计算图。遇到裁光、错面、切触或全反射等情况终止本次运行，未实现跨这些边界的平滑优化。没有用虚假零梯度替换失败光线。
+
+## 代码与验证
+
+| 文件 | 作用 |
+| --- | --- |
+| optics.py | 生成光束、精确球面追迹、三色共同质心与均方半径 |
+| paraxial.py | 四层 ABCD 网络及各层状态、伴随梯度 |
+| experiment.py | 解析调焦、两套模型的 L-BFGS 优化、独立采样复测、中心差分验算 |
+| reference.py | 调用同级 MapleRay 的 Material、Surface、OpticalSystem、trace_ray，比对逐光线落点和近轴焦距 |
+| build_viewer.py / viewer.html | 将每次试算的光路、点列、矩阵和反向梯度导出为自包含页面 |
+| test_optics.py | 梯度、焦距、矩阵极限、复测、异常工况与质心测试 |
+
+中心差分只用于验证，扰动前表面曲率与像面间隔时保持同一批入射光线。选取偏离最优焦点的探针，避免用接近零的导数计算相对误差。MapleRay 对照采用相同曲率约束和损失定义，独立执行标量追迹。它验证前向几何和参数导数，未对照主项目的优化器。
+
+目前只验证固定材料、固定厚度、共轴球面单片的几何成像。ABCD 模型采用近轴假设，忽略口径裁切和高阶像差。有限口径下它的优化目标可能与精确追迹偏离。两者都不包含衍射、偏振、镀膜或制造公差。
+
+## 实验 02 的变化
+
+nonlinear.py 使用精确球面交点 H，法向 N = e_z − cH，投影 P = I − NNᵀ，切向分量 V = ηPD，出射方向为 V + N√(1 − V·V)。折射按 PyTorch 自动微分，求交用 SphereHit 自定义一阶反传。由球面约束直接求得 N·δH = ‖H‖² δc/2。反传同时处理入射位置、方向和曲率，支持共享参数的梯度求和。暂不支持二阶梯度。前向仍是球面解析解，未引入迭代求交或 C++ 绑定。
+
+回放采用非近轴矩阵层运行的 L-BFGS 轨迹。results.json 中 nonlinear_matrix 是这次独立优化，optimized 是原矢量模型，matrix_design 是旧的近轴 ABCD 优化。全部镜片使用原矢量模型复测。界面中的投影矩阵可以切换前后表面。
+
+compare.py 在同一偏离焦点的探针处比较目标值加两项物理梯度。benchmark 使用 2592 条光线，dense_benchmark 使用 31104 条。每种方法预热 5 次并轮换顺序，分别取 31 次和 15 次的中位耗时。有限差分调用原模型五次，包括中心值。implicit_compact 将 PD 写成 D − N(N·D)，只做梯度与性能对照。saved_bytes 统计反传保存张量按底层存储地址去重后的字节数，包含被引用的输入，不代表进程峰值内存。有限差分不保存反传图，仍需前向临时内存。
+
+test_nonlinear.py 核对不同曲率的隐式梯度、广播、平面极限、裁光、切触和全反射。实验仍限定为折射式单片。
