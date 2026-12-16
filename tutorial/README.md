@@ -11,5 +11,11 @@
 | [07　非对称任意孔径](zh-CN/07-aperture-mask.md) | [07 · Arbitrary asymmetric apertures](en/07-aperture-mask.md) |
 | [08　4f 系统中央的四种孔径](zh-CN/08-4f.md) | [08 · Four masks at the center of a 4f relay](en/08-4f.md) |
 | [09　三片非球面镜头的光线瞄准](zh-CN/09-aiming.md) | [09 · Aiming through an asymmetric stop](en/09-aiming.md) |
+| [10　硬裁光边界积分](zh-CN/10-boundary.md) | [10 · Hard-stop boundary integration](en/10-boundary.md) |
+| [10.4　三维斜光线裁光交互图](stop-edge.html#zh-CN) | [10.4 · Interactive skew-ray clipping](stop-edge.html#en) |
+| [11　十阶 XY 自由曲面反射镜](zh-CN/11-mirror.md) | [11 · Tenth-order XY mirror](en/11-mirror.md) |
+| [12　4,096 个控制点的梯度](zh-CN/12-scaling.md) | [12 · Gradients for 4,096 controls](en/12-scaling.md) |
+| [13　从解析面拟合控制矩阵](zh-CN/13-fit.md) | [13 · Fitting analytic surfaces](en/13-fit.md) |
+| [14　相同设计参数下的反传](zh-CN/14-compare.md) | [14 · Comparing gradients in the same coordinates](en/14-compare.md) |
 
 [实验与报告 / Experiments and reports](../README.md) · [双语示例检查 / Bilingual example checker](check.py)

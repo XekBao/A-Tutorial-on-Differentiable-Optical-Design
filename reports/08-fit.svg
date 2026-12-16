@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 410" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="15" fill="#193247">
+<rect width="1020" height="410" fill="#f7f9fc"/>
+<text x="32" y="34" font-size="20" font-weight="bold">三次 B-Spline 拟合误差 · RMS</text>
+<circle cx="385" cy="28" r="5" fill="#096b9e"/><text x="397" y="34">非球面 S1</text>
+<circle cx="588" cy="28" r="5" fill="#068069"/><text x="600" y="34">优化后 XY 镜</text>
+<circle cx="791" cy="28" r="5" fill="#bb4b19"/><text x="803" y="34">初始 XY 镜</text>
+<text x="187" y="68" text-anchor="middle" font-weight="bold">面形高度 · nm</text>
+<path d="M68 88h248" stroke="#d6dfea"/><text x="60" y="93" text-anchor="end">1e4</text>
+<path d="M68 115.11111111111111h248" stroke="#d6dfea"/><text x="60" y="120.11111111111111" text-anchor="end">1e3</text>
+<path d="M68 142.22222222222223h248" stroke="#d6dfea"/><text x="60" y="147.22222222222223" text-anchor="end">1e2</text>
+<path d="M68 169.33333333333331h248" stroke="#d6dfea"/><text x="60" y="174.33333333333331" text-anchor="end">1e1</text>
+<path d="M68 196.44444444444446h248" stroke="#d6dfea"/><text x="60" y="201.44444444444446" text-anchor="end">1e0</text>
+<path d="M68 223.55555555555554h248" stroke="#d6dfea"/><text x="60" y="228.55555555555554" text-anchor="end">1e-1</text>
+<path d="M68 250.66666666666666h248" stroke="#d6dfea"/><text x="60" y="255.66666666666666" text-anchor="end">1e-2</text>
+<path d="M68 277.77777777777777h248" stroke="#d6dfea"/><text x="60" y="282.77777777777777" text-anchor="end">1e-3</text>
+<path d="M68 304.8888888888889h248" stroke="#d6dfea"/><text x="60" y="309.8888888888889" text-anchor="end">1e-4</text>
+<path d="M68 332h248" stroke="#d6dfea"/><text x="60" y="337" text-anchor="end">1e-5</text>
+<polyline stroke-width="2.5" stroke="#096b9e" fill="none" points="73,94.75 120,144.73 167,187.08 214,224.56 261,259.81 308,293.61"/>
+<circle cx="73" cy="94.75" fill="#096b9e" r="4"/><text x="73" y="356" text-anchor="middle">4</text><circle cx="120" cy="144.73" fill="#096b9e" r="4"/><text x="120" y="356" text-anchor="middle">8</text><circle cx="167" cy="187.08" fill="#096b9e" r="4"/><text x="167" y="356" text-anchor="middle">16</text><circle cx="214" cy="224.56" fill="#096b9e" r="4"/><text x="214" y="356" text-anchor="middle">32</text><circle cx="261" cy="259.81" fill="#096b9e" r="4"/><text x="261" y="356" text-anchor="middle">64</text><circle cx="308" cy="293.61" fill="#096b9e" r="4"/><text x="308" y="356" text-anchor="middle">128</text><polyline stroke-width="2.5" stroke="#068069" fill="none" points="73,139.47 120,155.65 167,201.79 214,236.00 261,271.94 308,305.97"/>
+<circle cx="73" cy="139.47" fill="#068069" r="4"/><circle cx="120" cy="155.65" fill="#068069" r="4"/><circle cx="167" cy="201.79" fill="#068069" r="4"/><circle cx="214" cy="236.00" fill="#068069" r="4"/><circle cx="261" cy="271.94" fill="#068069" r="4"/><circle cx="308" cy="305.97" fill="#068069" r="4"/><polyline stroke-width="2.5" stroke="#bb4b19" fill="none" points="73,120.44 120,152.96 167,193.08 214,228.89 261,264.52 308,298.41"/>
+<circle cx="73" cy="120.44" fill="#bb4b19" r="4"/><circle cx="120" cy="152.96" fill="#bb4b19" r="4"/><circle cx="167" cy="193.08" fill="#bb4b19" r="4"/><circle cx="214" cy="228.89" fill="#bb4b19" r="4"/><circle cx="261" cy="264.52" fill="#bb4b19" r="4"/><circle cx="308" cy="298.41" fill="#bb4b19" r="4"/><text x="522" y="68" text-anchor="middle" font-weight="bold">法线夹角 · µrad</text>
+<path d="M403 88h248" stroke="#d6dfea"/><text x="395" y="93" text-anchor="end">1e4</text>
+<path d="M403 122.85714285714286h248" stroke="#d6dfea"/><text x="395" y="127.85714285714286" text-anchor="end">1e3</text>
+<path d="M403 157.71428571428572h248" stroke="#d6dfea"/><text x="395" y="162.71428571428572" text-anchor="end">1e2</text>
+<path d="M403 192.57142857142856h248" stroke="#d6dfea"/><text x="395" y="197.57142857142856" text-anchor="end">1e1</text>
+<path d="M403 227.42857142857142h248" stroke="#d6dfea"/><text x="395" y="232.42857142857142" text-anchor="end">1e0</text>
+<path d="M403 262.2857142857143h248" stroke="#d6dfea"/><text x="395" y="267.2857142857143" text-anchor="end">1e-1</text>
+<path d="M403 297.1428571428571h248" stroke="#d6dfea"/><text x="395" y="302.1428571428571" text-anchor="end">1e-2</text>
+<path d="M403 332h248" stroke="#d6dfea"/><text x="395" y="337" text-anchor="end">1e-3</text>
+<polyline stroke-width="2.5" stroke="#096b9e" fill="none" points="408,104.22 455,156.38 502,195.75 549,231.57 596,265.40 643,298.01"/>
+<circle cx="408" cy="104.22" fill="#096b9e" r="4"/><text x="408" y="356" text-anchor="middle">4</text><circle cx="455" cy="156.38" fill="#096b9e" r="4"/><text x="455" y="356" text-anchor="middle">8</text><circle cx="502" cy="195.75" fill="#096b9e" r="4"/><text x="502" y="356" text-anchor="middle">16</text><circle cx="549" cy="231.57" fill="#096b9e" r="4"/><text x="549" y="356" text-anchor="middle">32</text><circle cx="596" cy="265.40" fill="#096b9e" r="4"/><text x="596" y="356" text-anchor="middle">64</text><circle cx="643" cy="298.01" fill="#096b9e" r="4"/><text x="643" y="356" text-anchor="middle">128</text><polyline stroke-width="2.5" stroke="#068069" fill="none" points="408,159.99 455,174.15 502,214.49 549,246.63 596,280.67 643,313.44"/>
+<circle cx="408" cy="159.99" fill="#068069" r="4"/><circle cx="455" cy="174.15" fill="#068069" r="4"/><circle cx="502" cy="214.49" fill="#068069" r="4"/><circle cx="549" cy="246.63" fill="#068069" r="4"/><circle cx="596" cy="280.67" fill="#068069" r="4"/><circle cx="643" cy="313.44" fill="#068069" r="4"/><polyline stroke-width="2.5" stroke="#bb4b19" fill="none" points="408,134.09 455,166.61 502,203.37 549,237.10 596,271.04 643,303.73"/>
+<circle cx="408" cy="134.09" fill="#bb4b19" r="4"/><circle cx="455" cy="166.61" fill="#bb4b19" r="4"/><circle cx="502" cy="203.37" fill="#bb4b19" r="4"/><circle cx="549" cy="237.10" fill="#bb4b19" r="4"/><circle cx="596" cy="271.04" fill="#bb4b19" r="4"/><circle cx="643" cy="303.73" fill="#bb4b19" r="4"/><text x="857" y="68" text-anchor="middle" font-weight="bold">像面落点偏差 · µm</text>
+<path d="M738 88h248" stroke="#d6dfea"/><text x="730" y="93" text-anchor="end">1e2</text>
+<path d="M738 128.66666666666666h248" stroke="#d6dfea"/><text x="730" y="133.66666666666666" text-anchor="end">1e1</text>
+<path d="M738 169.33333333333331h248" stroke="#d6dfea"/><text x="730" y="174.33333333333331" text-anchor="end">1e0</text>
+<path d="M738 210h248" stroke="#d6dfea"/><text x="730" y="215" text-anchor="end">1e-1</text>
+<path d="M738 250.66666666666666h248" stroke="#d6dfea"/><text x="730" y="255.66666666666666" text-anchor="end">1e-2</text>
+<path d="M738 291.33333333333337h248" stroke="#d6dfea"/><text x="730" y="296.33333333333337" text-anchor="end">1e-3</text>
+<path d="M738 332h248" stroke="#d6dfea"/><text x="730" y="337" text-anchor="end">1e-4</text>
+<polyline stroke-width="2.5" stroke="#096b9e" fill="none" points="743,89.33 790,146.20 837,193.20 884,236.26 931,275.52 978,313.60"/>
+<circle cx="743" cy="89.33" fill="#096b9e" r="4"/><text x="743" y="356" text-anchor="middle">4</text><circle cx="790" cy="146.20" fill="#096b9e" r="4"/><text x="790" y="356" text-anchor="middle">8</text><circle cx="837" cy="193.20" fill="#096b9e" r="4"/><text x="837" y="356" text-anchor="middle">16</text><circle cx="884" cy="236.26" fill="#096b9e" r="4"/><text x="884" y="356" text-anchor="middle">32</text><circle cx="931" cy="275.52" fill="#096b9e" r="4"/><text x="931" y="356" text-anchor="middle">64</text><circle cx="978" cy="313.60" fill="#096b9e" r="4"/><text x="978" y="356" text-anchor="middle">128</text><polyline stroke-width="2.5" stroke="#068069" fill="none" points="743,129.76 790,146.86 837,193.82 884,231.26 931,270.92 978,308.90"/>
+<circle cx="743" cy="129.76" fill="#068069" r="4"/><circle cx="790" cy="146.86" fill="#068069" r="4"/><circle cx="837" cy="193.82" fill="#068069" r="4"/><circle cx="884" cy="231.26" fill="#068069" r="4"/><circle cx="931" cy="270.92" fill="#068069" r="4"/><circle cx="978" cy="308.90" fill="#068069" r="4"/><polyline stroke-width="2.5" stroke="#bb4b19" fill="none" points="743,99.17 790,137.00 837,180.11 884,219.21 931,258.78 978,296.80"/>
+<circle cx="743" cy="99.17" fill="#bb4b19" r="4"/><circle cx="790" cy="137.00" fill="#bb4b19" r="4"/><circle cx="837" cy="180.11" fill="#bb4b19" r="4"/><circle cx="884" cy="219.21" fill="#bb4b19" r="4"/><circle cx="931" cy="258.78" fill="#bb4b19" r="4"/><circle cx="978" cy="296.80" fill="#bb4b19" r="4"/><text x="510" y="392" text-anchor="middle">每轴控制点数 k（网格 k × k）　·　纵轴为对数刻度，越低越好</text></svg>

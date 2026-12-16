@@ -8,10 +8,35 @@
 | 02 | [非近轴投影矩阵与球面隐式反传](reports/02-matrix.md) | 两种精确模型结果一致，球面解析解下原自动微分最快 | [单片](reports/data/singlet.json) |
 | 03 | [六面十阶非球面镜头的 Newton 反传成本](reports/03-newton.md) | 39 个变量，隐式微分节省约 29% 的完整优化时间 | [三片](reports/data/triplet.json) |
 | 04 | [非对称光阑与可微光线瞄准](reports/04-aiming.md) | 对比均匀硬裁光、展开瞄准、隐式瞄准和自适应软边 | [光阑](reports/data/aiming.json) |
+| 05 | [硬裁光的边界积分与软裁光](reports/05-boundary.md) | 六阶边界积分与自适应软边的耗时、存储和 39 维梯度误差 | [边界](reports/data/boundary.json) |
+| 06 | [十阶 XY 自由曲面反射镜](reports/06-mirror.md) | 66 个系数，四种实现梯度一致，隐式求交配合点积优化耗时最低 | [反射镜](reports/data/mirror.json) |
+| 07 | [五种梯度方法的规模对比](reports/07-scaling.md) | 6 到 4,096 个变量，比较完整梯度、存储与优化后的采样误差 | [梯度数据](reports/data/scaling.json) |
+| 08 | [B-Spline 拟合非球面和自由曲面](reports/08-fit.md) | 比较六档控制网格的面形、法线和像面落点偏差 | [拟合数据](reports/data/fit.json) |
+| 09 | [同精度解析面与样条面追迹](reports/09-compare.md) | 对比纯前向、建图前向、反向和同参数梯度 | [追迹数据](reports/data/trace_compare.json) |
+
+## 运行实验 09
+
+运行 `.\.venv\Scripts\python.exe -B run_trace_compare.py`。参阅[中文第 14 章](tutorial/zh-CN/14-compare.md)和 [Chapter 14](tutorial/en/14-compare.md)。
+
+## 运行实验 08
+
+运行 `.\.venv\Scripts\python.exe -B run_fit.py`。参阅[中文第 13 章](tutorial/zh-CN/13-fit.md)和 [Chapter 13](tutorial/en/13-fit.md)。
+
+## 运行实验 07
+
+依次运行 `run_scaling.py`、`optimize_scaling.py`、`summarize_scaling.py`。[报告](reports/07-scaling.md)列出复现命令。参阅[中文第 12 章](tutorial/zh-CN/12-scaling.md)和 [Chapter 12](tutorial/en/12-scaling.md)。
+
+## 运行实验 06
+
+运行 `.\.venv\Scripts\python.exe -B run_mirror.py`。参阅[中文第 11 章](tutorial/zh-CN/11-mirror.md)和 [Chapter 11](tutorial/en/11-mirror.md)。
+
+## 运行实验 05
+
+运行 `.\.venv\Scripts\python.exe -B run_boundary.py`。参阅[中文第 10 章](tutorial/zh-CN/10-boundary.md)和 [Chapter 10](tutorial/en/10-boundary.md)。
 
 ## 运行实验 04
 
-沿用实验 03 的归档处方，无需同级 MapleRay 源码。[双语教程目录](tutorial/README.md)按语言分组，最新教程为[中文第 9 章](tutorial/zh-CN/09-aiming.md)和 [Chapter 9](tutorial/en/09-aiming.md)。
+沿用实验 03 的归档处方，无需同级 MapleRay 源码。[双语教程目录](tutorial/README.md)按语言分组，配套教程为[中文第 9 章](tutorial/zh-CN/09-aiming.md)和 [Chapter 9](tutorial/en/09-aiming.md)。
 
 ~~~powershell
 .\.venv\Scripts\python.exe -B run_aiming.py

@@ -2,7 +2,7 @@
 
 # From one ray to a differentiable lens
 
-**MapleRay tutorial on differentiable optics** · 2026-12-16 · Experiments 01–04, 3D ray matrices and a 4f relay
+**MapleRay tutorial on differentiable optics** · 2026-12-16 · Experiments 01–09, 3D ray matrices and a 4f relay
 
 If we make the front of a lens more strongly curved, where will a marginal ray go? Will the spot shrink? To connect these questions, we have to find an intersection, refract the ray, follow it through the remaining surfaces and decide how to measure the spot.
 
@@ -21,6 +21,11 @@ We'll start by calculating one curvature update by hand, then follow PyTorch as 
 | [07 · Arbitrary asymmetric apertures](07-aperture-mask.md) | Transform that ray to stop coordinates and test decenter, rotation and obstruction | Continues Chapter 6 |
 | [08 · Four masks at the center of a 4f relay](08-4f.md) | Trace six rays through two ideal lenses and compare a disk, central obstruction, annulus and L-shaped opening | Teaching example |
 | [09 · Aiming at an asymmetric stop](09-aiming.md) | Solve for the launch point, integrate pupil area and differentiate the aiming solution | [04 · Ray aiming](../../reports/04-aiming.md) |
+| [10 · Hard stops](10-boundary.md) | Separate interior and edge derivatives · [Interactive skew ray](../stop-edge.html#en) | [05 · Boundary integration](../../reports/05-boundary.md) |
+| [11 · XY mirror](11-mirror.md) | Trace a skew ray and compare four gradients | [06 · Freeform mirror](../../reports/06-mirror.md) |
+| [12 · B-spline gradients](12-scaling.md) | Accumulate gradients from local control patches | [07 · Gradient scaling](../../reports/07-scaling.md) |
+| [13 · Surface fitting](13-fit.md) | Fit sampled sag and check normals | [08 · Spline fidelity](../../reports/08-fit.md) |
+| [14 · Comparing gradients](14-compare.md) | Map control gradients back to design variables | [09 · Matched tracing](../../reports/09-compare.md) |
 
 **New to the topic?** Start with [Chapter 1](01-rays.md). **Already familiar with tracing?** Go straight to gradients in [Chapter 2](02-backward.md). The [interactive singlet lab](../../MapleRay-Lab.html) replays Experiments 01 and 02. Chapter 4 runs the triplet code directly. The linked lab and experiment reports are in Chinese.
 
@@ -40,6 +45,11 @@ For a given entry, identify the input column and then the output row. Matrices o
 | [Decentered, rotated L-shaped stop](07-aperture-mask.md) | 4×4 coordinate transform and 3×3 power mask | Coordinate components for the first, ray indices for the second |
 | [4f relay and center mask](08-4f.md) | Four translations, two ideal lenses and one power mask | State components for each ray, then one power entry per ray |
 | [Ray aiming](09-aiming.md) | 2×2 Jacobian and 2×39 sensitivities | Rows index hit coordinates, columns index launch coordinates or design variables |
+| [Edge flux](10-boundary.md) | Rotation and normal projection | Project 39 hit sensitivities onto the outward normal |
+| [Reflection](11-mirror.md) | 11×11 coefficients and 3×3 reflection | XY powers and reflected basis directions |
+| [Local support](12-scaling.md) | 4×4 cubic basis and local gradient | Rows and columns select horizontal and vertical controls |
+| [Fitting](13-fit.md) | 512×32 basis and 32×32 controls | Samples by control, then horizontal by vertical control |
+| [Projection](14-compare.md) | 64×11 projected powers | Rows index controls and columns index exponents |
 
 Chapters 1 and 2 use the singlet from Experiment 01 and an incident height of 5 mm. Chapters 3, 4, 6 and 7 revisit the same skew ray at the first lens from Experiment 03. The complex-field example, reflected branch, apertures and 4f relay are teaching cases outside the original benchmarks.
 
@@ -70,6 +80,17 @@ For a detailed log of one chapter, run `.\.venv\Scripts\python.exe -B -m doctest
 | $J,L$ | Mean squared spot radius and scalar optimizer loss | J in mm², RMS displayed as $1000\sqrt J$ µm |
 
 ## Revision history
+
+- **2026-12-16** Added Chapter 14 on comparing analytic and spline gradients.
+
+- **2026-12-16** Added Chapter 13 on B-spline fitting and normal errors.
+
+- **2026-12-16** Added Chapter 12 on five gradient methods and local B-spline support.
+
+- **2026-12-16** Added Chapter 11 on differentiating a freeform mirror.
+
+- **2026-12-16** Added a skew ray crossing the notch in Chapter 10, with 21 traced hits and a bilingual interactive diagram.
+- **2026-12-16** Added Chapter 10 on hard-stop boundary gradients.
 
 - **2026-12-16** · Added Chapter 9 on aiming and throughput in a triplet. Organized both editions into separate language folders.
 

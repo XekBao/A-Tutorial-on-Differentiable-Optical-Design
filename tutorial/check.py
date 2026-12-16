@@ -1,6 +1,7 @@
 """Verify bilingual chapter pairs, navigation, math, examples and expected outputs."""
 
 import doctest
+import json
 from pathlib import Path
 import re
 import sys
@@ -18,6 +19,25 @@ def math_blocks(body):
     # The first chapter labels the three states in the reader's language.
     return [re.sub(r"\\text\{[^}]*\}", "", m)
             for m in re.findall(r"\$\$.*?\$\$|\$[^$\n]+\$", body, re.S)]
+
+
+def check_stop():
+    import torch
+    from aiming import aim, design, prefix
+
+    html = (ROOT / "stop-edge.html").read_text(encoding="utf8")
+    require((ROOT / "stop-edge.svg").read_text(encoding="utf8").strip() in html,
+            "Stop diagram differs from Markdown preview")
+    data = json.loads(html.split('<script id="samples" type="application/json">')[1].split("</script>")[0])
+    x = design()
+    target = x.new_tensor([1., 3.3])
+    p, _ = aim(x, target.expand(3,3,1,2), True)
+    hits = []
+    for i in range(-10,11):
+        trial = x.clone()
+        trial[0] += i * .05
+        hits.append((prefix(trial,p)[0][1,1,0] - target)*1000)
+    torch.testing.assert_close(x.new_tensor(data), torch.stack(hits), atol=5.1e-7, rtol=0)
 
 
 def main():
@@ -51,7 +71,8 @@ def main():
         if name != "README.md":
             require(examples[0] == examples[1], f"Example mismatch in {name}")
             require(math_blocks(docs[0]) == math_blocks(docs[1]), f"Formula mismatch in {name}")
-    print(f"{len(zh)-1} chapter pairs passed. Chinese: {totals[0]}, English: {totals[1]} examples.")
+    check_stop()
+    print(f"{len(zh)-1} chapter pairs passed. Chinese: {totals[0]}, English: {totals[1]} examples. 21 stop hits matched.")
 
 
 if __name__ == "__main__":

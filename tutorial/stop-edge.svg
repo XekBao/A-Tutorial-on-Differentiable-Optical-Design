@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 326" width="720" height="326" font-family="Arial,sans-serif" font-size="16" text-anchor="middle" fill="#16394b">
+<rect width="720" height="326" rx="16" fill="#f4f8fa"/>
+<text x="177" y="30">u, v  ·  mm</text><text x="534" y="30">Δu, Δv  ·  µm</text>
+<rect x="35" y="48" width="284" height="236" fill="#cedbe2"/>
+<path d="M63 249 H291 V126 H207 V60 H63Z" stroke="#007572" stroke-width="2" fill="white"/>
+<path d="M45 192H310 M177 54V275" stroke="#869fae" stroke-dasharray="4 4"/>
+<text x="302" y="184">u</text><text x="165" y="75">v</text>
+<circle cx="207" cy="93" r="12" fill="none" stroke="#cc5216" stroke-width="2"/>
+<path d="M219 93L406 48 M219 99L406 284" stroke="#cc5216" stroke-dasharray="4 5"/>
+<rect x="406" y="48" width="256" height="236" fill="white"/>
+<rect x="534" y="48" width="128" height="236" fill="#cedbe2"/>
+<path d="M534 48V284" stroke="#007572" stroke-width="2"/>
+<path d="M534 166H622l-9 -5m9 5 -9 5" fill="none" stroke="#16394b" stroke-width="2"/>
+<text x="620" y="153">n</text>
+<text x="458" y="82">u &lt; 1</text><text x="609" y="260">u &gt; 1</text>
+<polyline points="570.70,72.48 566.62,82.88 562.59,93.15 558.63,103.25 554.75,113.13 550.97,122.76 547.30,132.10 543.76,141.12 540.36,149.79 537.11,158.09 534.00,166.00 531.05,173.52 528.26,180.63 525.62,187.34 523.15,193.65 520.83,199.57 518.65,205.10 516.63,210.26 514.75,215.06 513.00,219.51 511.38,223.63" fill="none" stroke="#cc5216" stroke-dasharray="5 4" stroke-width="2"/>
+<circle cx="570.70" cy="72.48" r="2" fill="#b44811"/>
+<circle cx="566.62" cy="82.88" r="2" fill="#b44811"/>
+<circle cx="562.59" cy="93.15" r="2" fill="#b44811"/>
+<circle cx="558.63" cy="103.25" r="2" fill="#b44811"/>
+<circle cx="554.75" cy="113.13" r="2" fill="#b44811"/>
+<circle cx="550.97" cy="122.76" r="2" fill="#b44811"/>
+<circle cx="547.30" cy="132.10" r="2" fill="#b44811"/>
+<circle cx="543.76" cy="141.12" r="2" fill="#b44811"/>
+<circle cx="540.36" cy="149.79" r="2" fill="#b44811"/>
+<circle cx="537.11" cy="158.09" r="2" fill="#b44811"/>
+<circle cx="534.00" cy="166.00" r="4" fill="#b44811"/>
+<circle cx="531.05" cy="173.52" r="2" fill="#b44811"/>
+<circle cx="528.26" cy="180.63" r="2" fill="#b44811"/>
+<circle cx="525.62" cy="187.34" r="2" fill="#b44811"/>
+<circle cx="523.15" cy="193.65" r="2" fill="#b44811"/>
+<circle cx="520.83" cy="199.57" r="2" fill="#b44811"/>
+<circle cx="518.65" cy="205.10" r="2" fill="#b44811"/>
+<circle cx="516.63" cy="210.26" r="2" fill="#b44811"/>
+<circle cx="514.75" cy="215.06" r="2" fill="#b44811"/>
+<circle cx="513.00" cy="219.51" r="2" fill="#b44811"/>
+<circle cx="511.38" cy="223.63" r="2" fill="#b44811"/>
+<circle id="dot" cx="550.97" cy="122.76" r="7" fill="#ffad46" stroke="#853000" stroke-width="2"/>
+<text x="177" y="311">(1.0, 3.3) mm</text><text x="534" y="311">u = 1 mm</text>
+</svg>

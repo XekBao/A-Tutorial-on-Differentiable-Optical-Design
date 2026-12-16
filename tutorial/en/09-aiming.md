@@ -107,4 +107,4 @@ The final 2×39 table contains the gradients of throughput and 100 times the mea
 
 **Answer** Yes for this model. The first four surfaces and air gaps determine the path to the stop. Retrace the last two surfaces to check clipping and image coordinates.
 
-[Previous](08-4f.md) · [Experiment 04](../../reports/04-aiming.md) · [Contents](README.md)
+[Previous](08-4f.md) · [Experiment 04](../../reports/04-aiming.md) · [Contents](README.md) · [Next](10-boundary.md)
