@@ -2,7 +2,7 @@
 
 # From one ray to a differentiable lens
 
-**MapleRay tutorial on differentiable optics** · 2026-12-16 · Experiments 01–11, 3D ray matrices and a 4f relay
+**MapleRay tutorial on differentiable optics** · 2026-12-16 · Experiments 01–14, 3D ray matrices and a 4f relay
 
 If we make the front of a lens more strongly curved, where will a marginal ray go? Will the spot shrink? To connect these questions, we have to find an intersection, refract the ray, follow it through the remaining surfaces and decide how to measure the spot.
 
@@ -28,6 +28,9 @@ We'll start by calculating one curvature update by hand, then follow PyTorch as 
 | [14 · Comparing gradients](14-compare.md) | Map control gradients back to design variables | [09 · Matched tracing](../../reports/09-compare.md) |
 | [15 · GPU tracing](15-gpu.md) | Verify optics and time CUDA execution | [10 · GPU comparison](../../reports/10-gpu.md) |
 | [16 · CUDA kernels](16-kernel.md) | Trace one ray backward | [11 · CUDA kernels](../../reports/11-kernel.md) |
+| [17 · Design variables](17-variable.md) | Update spline controls from a prescription | [12 · Optimization](../../reports/12-variable.md) |
+| [18 · Mixed variables](18-mixed.md) | Follow a ray through a fitted surface | [13 · Mixed optimization](../../reports/13-mixed.md) |
+| [19 · Cubic basis](19-basis.md) | Cache local polynomial coefficients | [14 · Spline evaluation](../../reports/14-basis.md) |
 
 **New to the topic?** Start with [Chapter 1](01-rays.md). **Already familiar with tracing?** Go straight to gradients in [Chapter 2](02-backward.md). The [interactive singlet lab](../../MapleRay-Lab.html) replays Experiments 01 and 02. Chapter 4 runs the triplet code directly. The linked lab and experiment reports are in Chinese.
 
@@ -54,6 +57,9 @@ For a given entry, identify the input column and then the output row. Matrices o
 | [Projection](14-compare.md) | 64×11 projected powers | Rows index controls and columns index exponents |
 | [GPU coefficients](15-gpu.md) | 11×11 coefficients to 64×64 controls | Compare 66 derivatives through the projected powers |
 | [Detector](16-kernel.md) | 2×3 projection derivative | Map a pixel gradient to the 3D hit |
+| [Local derivative](17-variable.md) | 4,096×6 control Jacobian | Return gradients to selected variables |
+| [Local patch](18-mixed.md) | From 6×6 prescription to 4×4 patch | Compare curvature and decenter |
+| [Basis change](19-basis.md) | 4×4 controls to 4×4 coefficients | Pull gradients back to controls |
 
 Chapters 1 and 2 use the singlet from Experiment 01 and an incident height of 5 mm. Chapters 3, 4, 6 and 7 revisit the same skew ray at the first lens from Experiment 03. The complex-field example, reflected branch, apertures and 4f relay are teaching cases outside the original benchmarks.
 
@@ -84,6 +90,12 @@ For a detailed log of one chapter, run `.\.venv\Scripts\python.exe -B -m doctest
 | $J,L$ | Mean squared spot radius and scalar optimizer loss | J in mm², RMS displayed as $1000\sqrt J$ µm |
 
 ## Revision history
+
+- **2026-12-16** Added Chapter 19 on cubic basis functions and cached polynomials.
+
+- **2026-12-16** Added Chapter 18 on shared control grids and ray coordinates.
+
+- **2026-12-16** Added Chapter 17 on selecting variables and updating a local fit.
 
 - **2026-12-16** Added Chapter 16 on a CUDA backward pass for an XY mirror.
 

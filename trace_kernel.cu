@@ -21,30 +21,78 @@ __device__ Surface asphere(const double* c,double x,double y){
     double h=k*a*a*a/(b*b*b)+.0004*(2*c[2]+u*(6*c[3]+u*(12*c[4]+u*20*c[5])));
     return {z,x*s,y*s,s+h*x*x,h*x*y,s+h*y*y};
 }
+// Experiment 14 specializes the same ray path at compile time.
+#ifndef BASIS
+#define BASIS 2
+#endif
+#if BASIS >= 3
+__device__ constexpr double basis_m(int r,int j){
+    const double m[16]={1,4,1,0,-3,0,3,0,3,-6,3,0,-1,3,-3,1};
+    return m[4*r+j]/6.;
+}
+#endif
+__device__ int surface_size(){
+    return BASIS==4 ? 61*61*16 : 4096;
+}
+__device__ int entry(int x,int y,int i,int j){
+    return BASIS==4 ? (61*x+y)*16+4*i+j : 64*(x+i)+y+j;
+}
 struct Cubic {
     int i;
     double a[4],b[4],c[4];
-    __device__ Cubic(double x){
-        double k=61./21.,u=(x+10.5)*k;
+    __device__ Cubic(double x,double half){
+        double k=30.5/half,u=(x+half)*k;
         // Guard out-of-domain probes against out-of-bounds memory access.
         i=max(0,min(60,(int)floor(u)));
         double t=u-i,s=1-t;
+#if BASIS == 1
+        // Triangular Cox-de Boor recurrence, including both spatial derivatives.
+        #pragma unroll
+        for(int j=0;j<4;j++){ a[j]=(j==3); b[j]=c[j]=0; }
+        #pragma unroll
+        for(int p=1;p<=3;p++){
+            #pragma unroll
+            for(int j=3-p;j<4;j++){
+                double aa=j<3?a[j+1]:0,bb=j<3?b[j+1]:0,cc=j<3?c[j+1]:0;
+                double l=t+3-j,r=p+1-l;
+                c[j]=(l*c[j]+r*cc+2*k*(b[j]-bb))/p;
+                b[j]=(l*b[j]+r*bb+k*(a[j]-aa))/p;
+                a[j]=(l*a[j]+r*aa)/p;
+            }
+        }
+#elif BASIS == 2
         a[0]=s*s*s/6; a[1]=(4-6*t*t+3*t*t*t)/6;
         a[2]=(4-6*s*s+3*s*s*s)/6; a[3]=t*t*t/6;
         b[0]=-s*s*k/2; b[1]=(3*t*t-4*t)*k/2;
         b[2]=(4*s-3*s*s)*k/2; b[3]=t*t*k/2;
         c[0]=s*k*k; c[1]=(3*t-2)*k*k; c[2]=(3*s-2)*k*k; c[3]=t*k*k;
+#else
+        double v[4]={1,t,t*t,t*t*t},dv[4]={0,k,2*k*t,3*k*t*t},dd[4]={0,0,2*k*k,6*k*k*t};
+        #pragma unroll
+        for(int j=0;j<4;j++){
+#if BASIS == 3
+            a[j]=b[j]=c[j]=0;
+            #pragma unroll
+            for(int q=0;q<4;q++){
+                double w=basis_m(q,j);
+                a[j]+=v[q]*w; b[j]+=dv[q]*w; c[j]+=dd[q]*w;
+            }
+#else
+            a[j]=v[j]; b[j]=dv[j]; c[j]=dd[j];
+#endif
+        }
+#endif
     }
 };
-__device__ Surface spline(const double* c,double x,double y){
-    Cubic u(x),v(y);
+__device__ Surface spline(const double* c,double x,double y,double half){
+    Cubic u(x,half),v(y,half);
     Surface f={};
     #pragma unroll
     for(int i=0;i<4;i++){
         double z=0,dy=0,ddy=0;
         #pragma unroll
         for(int j=0;j<4;j++){
-            double a=c[64*(u.i+i)+v.i+j];
+            double a=c[entry(u.i,v.i,i,j)];
             z+=a*v.a[j]; dy+=a*v.b[j]; ddy+=a*v.c[j];
         }
         f.z+=u.a[i]*z; f.x+=u.b[i]*z; f.y+=u.a[i]*dy;
@@ -71,10 +119,12 @@ __device__ Surface polynomial(const double* c,double x,double y){
     return f;
 }
 
-template<bool lens,bool bs>
+// Experiment 12 appends the number of trainable surfaces to cfg.
+template<bool lens,bool bs,bool multi>
 __device__ Surface eval(const double* c,const double* cfg,int j,V h){
-    if(j) return asphere(cfg+6*j,h.x,h.y);
-    if(bs) return spline(c,h.x,h.y);
+    if(multi && j<cfg[60]) c+=j*(bs?surface_size():6);
+    else if(j) return asphere(cfg+6*j,h.x,h.y);
+    if(bs) return spline(c,h.x,h.y,multi?11.:10.5);
     if(lens) return asphere(c,h.x,h.y);
     return polynomial(c,h.x,h.y);
 }
@@ -92,15 +142,15 @@ __device__ void accumulate(double* g,double val){
     if(!(threadIdx.x&31)) atomicAdd(g,val);
 }
 template<bool lens,bool bs>
-__device__ void scatter(double* g,const double* c,double x,double y,double w,double gx,double gy){
+__device__ void scatter(double* g,const double* c,double x,double y,double w,double gx,double gy,double half){
     if(bs){
-        Cubic u(x),v(y);
+        Cubic u(x,half),v(y,half);
         #pragma unroll
         for(int i=0;i<4;i++){
             #pragma unroll
             for(int j=0;j<4;j++){
                 double val=(w*u.a[i]+gx*u.b[i])*v.a[j]+gy*u.a[i]*v.b[j];
-                atomicAdd(g+64*(u.i+i)+v.i+j,val);
+                atomicAdd(g+entry(u.i,v.i,i,j),val);
             }
         }
     }else if(lens){
@@ -125,12 +175,13 @@ __device__ void scatter(double* g,const double* c,double x,double y,double w,dou
         }
     }
 }
-template<bool lens,bool bs>
+template<bool lens,bool bs,bool multi=false>
 __device__ void forward(const V* src,const V* dir,const double* c,const double* cfg,
                         double* xy,Record* path,int count){
     int i=blockIdx.x*blockDim.x+threadIdx.x;
     if(i>=count) return;
     V p=src[i],d=dir[i];
+    bool valid=true;
     int color=lens ? (i/(count/9))%3 : 0;
     const int faces=lens?6:1;
     const double z0=lens?0.:40.;
@@ -140,11 +191,17 @@ __device__ void forward(const V* src,const V* dir,const double* c,const double* 
         #pragma unroll 1
         for(int step=0;step<4;step++){
             V h=p+d*t;
-            Surface s=eval<lens,bs>(c,cfg,j,h);
+            if(multi && bs && j<cfg[60]) valid &= fabs(h.x)<11. && fabs(h.y)<11.;
+            Surface s=eval<lens,bs,multi>(c,cfg,j,h);
             t-=(h.z-z0-s.z)/dot(raw(s),d);
         }
         V h=p+d*t;
-        V n=unit(raw(eval<lens,bs>(c,cfg,j,h)));
+        Surface f=eval<lens,bs,multi>(c,cfg,j,h);
+        if(multi){
+            valid &= t>0 && dot(raw(f),d)>1e-6 && fabs(h.z-f.z)<1e-11 && h.x*h.x+h.y*h.y<=196;
+            if(bs && j<cfg[60]) valid &= fabs(h.x)<11. && fabs(h.y)<11.;
+        }
+        V n=unit(raw(f));
         if(path) path[j*count+i]={h,d,t};
         d=interact(d,n,lens?cfg[36+3*j+color]:0,lens,j);
         p=h;
@@ -152,9 +209,10 @@ __device__ void forward(const V* src,const V* dir,const double* c,const double* 
     }
     double t=((lens?0.:-10.)-p.z)/d.z;
     xy[2*i]=p.x+t*d.x; xy[2*i+1]=p.y+t*d.y;
+    if(multi && !(valid && t>0 && d.z>0)) xy[2*i]=__longlong_as_double(0x7ff8000000000000LL);
 }
 
-template<bool lens,bool bs>
+template<bool lens,bool bs,bool multi=false>
 __device__ void backward(const double* c,const double* cfg,const Record* path,
                          const double* upstream,double* grad,int count){
     int i=blockIdx.x*blockDim.x+threadIdx.x;
@@ -166,7 +224,7 @@ __device__ void backward(const double* c,const double* cfg,const Record* path,
     for(int j=faces-1;j>=0;j--){
         Record ray=path[j*count+i];
         V h=ray.h,d=ray.d;
-        Surface s=eval<lens,bs>(c,cfg,j,h);
+        Surface s=eval<lens,bs,multi>(c,cfg,j,h);
         V r=raw(s),n=unit(r);
         double eta=lens?cfg[36+3*j+color]:0;
         if(j==faces-1){
@@ -193,16 +251,21 @@ __device__ void backward(const double* c,const double* cfg,const Record* path,
         gh.x+=s.xx*gx+s.xy*gy;
         gh.y+=s.xy*gx+s.yy*gy;
         double w=dot(gh,d)/dot(r,d);
-        if(j==0) scatter<lens,bs>(grad,c,h.x,h.y,w,gx,gy);
+        if(multi && j<cfg[60]){
+            int offset=j*(bs?surface_size():6);
+            scatter<lens,bs>(grad+offset,c+offset,h.x,h.y,w,gx,gy,11.);
+        }else if(j==0) scatter<lens,bs>(grad,c,h.x,h.y,w,gx,gy,10.5);
         gh=gh-r*w;
         go=gd+gh*ray.t;
     }
 }
 
-#define PAIR(tag,L,B) \
-extern "C" __global__ void f_##tag(const V* p,const V* d,const double* c,const double* cfg,double* xy,Record* path,int n){forward<L,B>(p,d,c,cfg,xy,path,n);} \
-extern "C" __global__ void b_##tag(const double* c,const double* cfg,const Record* path,const double* upstream,double* g,int n){backward<L,B>(c,cfg,path,upstream,g,n);}
-PAIR(lens,true,false)
-PAIR(lens_bs,true,true)
-PAIR(xy,false,false)
-PAIR(xy_bs,false,true)
+#define PAIR(tag,L,B,M) \
+extern "C" __global__ void f_##tag(const V* p,const V* d,const double* c,const double* cfg,double* xy,Record* path,int n){forward<L,B,M>(p,d,c,cfg,xy,path,n);} \
+extern "C" __global__ void b_##tag(const double* c,const double* cfg,const Record* path,const double* upstream,double* g,int n){backward<L,B,M>(c,cfg,path,upstream,g,n);}
+PAIR(lens,true,false,false)
+PAIR(lens_bs,true,true,false)
+PAIR(xy,false,false,false)
+PAIR(xy_bs,false,true,false)
+PAIR(multi,true,false,true)
+PAIR(multi_bs,true,true,true)

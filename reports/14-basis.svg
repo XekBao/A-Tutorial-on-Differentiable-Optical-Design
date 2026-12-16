@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="410" viewBox="0 0 1100 410"><rect width="1100" height="410" fill="#f8fafc"/><g font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" fill="#102e44"><text x="32" y="39" text-anchor="start" font-size="22" font-weight="bold">实验 14   /   六张 B-Spline 控制表的前向与反向</text>
+<rect x="700" y="24" width="16" height="16" fill="#155987"/>
+<text x="725" y="38" text-anchor="start" >训练前向含损失</text>
+<rect x="870" y="24" width="16" height="16" fill="#1f9d86"/>
+<text x="896" y="38" text-anchor="start" >反向传播   (ms)</text>
+<text x="36" y="90" text-anchor="start" font-weight="bold" font-size="19">20,736 条光线</text>
+<text x="36" y="140" text-anchor="start" >A  递推</text>
+<rect x="133" y="120" width="196.08000099658966" height="27" fill="#155987"/>
+<rect x="329.08000099658966" y="120" width="104.47872281074524" height="27" fill="#1f9d86"/>
+<text x="442.5587238073349" y="140" text-anchor="start" >1.582</text>
+<text x="36" y="196" text-anchor="start" >B  展开</text>
+<rect x="133" y="176" width="117.2983992099762" height="27" fill="#155987"/>
+<rect x="250.2983992099762" y="176" width="61.87008112668991" height="27" fill="#1f9d86"/>
+<text x="321.1684803366661" y="196" text-anchor="start" >0.943</text>
+<text x="36" y="252" text-anchor="start" >C  基矩阵</text>
+<rect x="133" y="232" width="82.88256257772446" height="27" fill="#155987"/>
+<rect x="215.88256257772446" y="232" width="46.69439882040024" height="27" fill="#1f9d86"/>
+<text x="271.5769613981247" y="252" text-anchor="start" >0.683</text>
+<text x="36" y="308" text-anchor="start" >D  预计算</text>
+<rect x="133" y="288" width="64.59391921758652" height="27" fill="#155987"/>
+<rect x="197.59391921758652" y="288" width="39.30111914873123" height="27" fill="#1f9d86"/>
+<text x="245.89503836631775" y="308" text-anchor="start" >0.547</text>
+<text x="571" y="90" text-anchor="start" font-weight="bold" font-size="19">331,776 条光线</text>
+<text x="571" y="140" text-anchor="start" >A  递推</text>
+<rect x="668" y="120" width="198.70062398910522" height="27" fill="#155987"/>
+<rect x="866.7006239891052" y="120" width="104.15206670761108" height="27" fill="#1f9d86"/>
+<text x="979.8526906967163" y="140" text-anchor="start" >17.816</text>
+<text x="571" y="196" text-anchor="start" >B  展开</text>
+<rect x="668" y="176" width="116.64230251312256" height="27" fill="#155987"/>
+<rect x="784.6423025131226" y="176" width="59.89222204685211" height="27" fill="#1f9d86"/>
+<text x="853.5345245599747" y="196" text-anchor="start" >10.385</text>
+<text x="571" y="252" text-anchor="start" >C  基矩阵</text>
+<rect x="668" y="232" width="80.96215629577637" height="27" fill="#155987"/>
+<rect x="748.9621562957764" y="232" width="44.28595280647278" height="27" fill="#1f9d86"/>
+<text x="802.2481091022491" y="252" text-anchor="start" >7.368</text>
+<text x="571" y="308" text-anchor="start" >D  预计算</text>
+<rect x="668" y="288" width="58.691073060035706" height="27" fill="#155987"/>
+<rect x="726.6910730600357" y="288" width="33.59744048118591" height="27" fill="#1f9d86"/>
+<text x="769.2885135412216" y="308" text-anchor="start" >5.428</text>
+<text x="36" y="371" text-anchor="start" >两图横轴尺度不同。标签为完整前反传中位数。D 每次都重建系数，并把梯度传回 24,576 个控制点。</text>
+</g></svg>

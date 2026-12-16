@@ -79,4 +79,4 @@ True
 
 **答案**　取第一行第三列，约 0.179591。回放复用相同运算。跨光线原子累加的次序仍可能改变总梯度的末位。
 
-[上一章](15-gpu.md) · [内核](../../trace_kernel.cu) · [接口](../../kernel_trace.py) · [目录](README.md)
+[上一章](15-gpu.md) · [内核](../../trace_kernel.cu) · [接口](../../kernel_trace.py) · [目录](README.md) · [下一章](17-variable.md)

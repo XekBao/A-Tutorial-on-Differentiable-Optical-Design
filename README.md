@@ -15,6 +15,21 @@
 | 09 | [同精度解析面与样条面追迹](reports/09-compare.md) | 对比纯前向、建图前向、反向和同参数梯度 | [追迹数据](reports/data/trace_compare.json) |
 | 10 | [GPU 上的解析面与 B-Spline](reports/10-gpu.md) | RTX 4090 Laptop 上比较常规执行与 CUDA Graph 回放 | [GPU 数据](reports/data/gpu_trace.json) |
 | 11 | [手写 CUDA 追迹与反传](reports/11-kernel.md) | PyTorch 与手写内核在常规执行和 CUDA Graph 下的性能与梯度 | [计时](reports/data/kernel.json) · [差分](reports/data/kernel_fd.json) |
+| 12 | [可微拟合与实际优化](reports/12-variable.md) | 1 至 36 个变量的五种构面方式、梯度与收敛 | [优化](reports/data/variable_fit.json) · [对照](reports/data/variable_control.json) |
+| 13 | [混合参数统一反传](reports/13-mixed.md) | 六面镜头 36 至 57 个变量与正负视场验证 | [主实验](reports/data/mixed.json) · [对称训练](reports/data/symmetric.json) |
+| 14 | [四种 B-Spline 求值方法](reports/14-basis.md) | 递推、展开、基矩阵和局部幂系数预计算 | [计时和梯度](reports/data/basis.json) |
+
+## 运行实验 14
+
+使用实验 12 的 CUDA 环境运行 `run_basis.py`。参阅[中文第 19 章](tutorial/zh-CN/19-basis.md)和 [Chapter 19](tutorial/en/19-basis.md)。
+
+## 运行实验 13
+
+使用实验 12 的 CUDA 环境，运行 `run_mixed.py` 和 `symmetric_mixed.py`。参阅[中文第 18 章](tutorial/zh-CN/18-mixed.md)和 [Chapter 18](tutorial/en/18-mixed.md)。
+
+## 运行实验 12
+
+使用实验 11 的 CUDA 环境，依次运行 `run_variable_fit.py` 和 `check_variable_fit.py`。参阅[中文第 17 章](tutorial/zh-CN/17-variable.md)和 [Chapter 17](tutorial/en/17-variable.md)。
 
 ## 运行实验 11
 

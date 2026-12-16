@@ -19,5 +19,8 @@
 | [14　相同设计参数下的反传](zh-CN/14-compare.md) | [14 · Comparing gradients in the same coordinates](en/14-compare.md) |
 | [15　GPU 追迹与反传计时](zh-CN/15-gpu.md) | [15 · Timing GPU tracing and gradients](en/15-gpu.md) |
 | [16　手写 CUDA 反传](zh-CN/16-kernel.md) | [16 · Handwritten CUDA backward pass](en/16-kernel.md) |
+| [17　设计变量与拟合](zh-CN/17-variable.md) | [17 · Design variables and fitting](en/17-variable.md) |
+| [18　处方、拟合面与偏心](zh-CN/18-mixed.md) | [18 · Prescription, fitted surfaces and decenter](en/18-mixed.md) |
+| [19　三次基矩阵与预计算](zh-CN/19-basis.md) | [19 · Cubic basis and precomputation](en/19-basis.md) |
 
 [实验与报告 / Experiments and reports](../README.md) · [双语示例检查 / Bilingual example checker](check.py)

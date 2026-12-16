@@ -15,7 +15,7 @@ def check(status):
 
 
 class Module:
-    def __init__(self,device):
+    def __init__(self,device,rigid=False,basis=None):
         if os.name=='nt':
             lib = Path(torch.__file__).parent/'lib'
             rtc = ct.CDLL(str(next(lib.glob('nvrtc64_*_0.dll'))))
@@ -28,6 +28,14 @@ class Module:
         if major<6:
             raise ValueError('Requires native FP64 atomicAdd')
         source = Path(__file__).with_name('trace_kernel.cu').read_bytes()
+        if basis is not None:
+            if basis not in ('A','B','C','D'):
+                raise ValueError(basis)
+            source = ('#define BASIS '+str('ABCD'.index(basis)+1)+'\n').encode()+source
+            if basis=='D':
+                source += b'\n'+Path(__file__).with_name('patches.cu').read_bytes()
+        if rigid:
+            source += b'\n'+Path(__file__).with_name('rigid.cu').read_bytes()
         options = (ct.c_char_p*2)(b'--std=c++17',f'--gpu-architecture=sm_{major}{minor}'.encode())
         program = Ptr()
         check(rtc.nvrtcCreateProgram(ct.byref(program),source,b'trace_kernel.cu',0,None,None))
@@ -47,7 +55,10 @@ class Module:
         self.handle = Ptr()
         check(self.driver.cuModuleLoadData(ct.byref(self.handle),cubin))
         self.funcs = {}
-        for tag in ('lens','lens_bs','xy','xy_bs'):
+        tags = ('rigid',) if rigid else ('lens','lens_bs','xy','xy_bs','multi','multi_bs')
+        if basis is not None:
+            tags = ('multi_bs','patches') if basis=='D' else ('multi_bs',)
+        for tag in tags:
             for prefix in ('f_','b_'):
                 f = Ptr()
                 check(self.driver.cuModuleGetFunction(ct.byref(f),self.handle,(prefix+tag).encode()))
@@ -61,9 +72,9 @@ class Module:
 
 
 @lru_cache(None)
-def module(index):
+def module(index,rigid=False,basis=None):
     with torch.cuda.device(index):
-        return Module(index)
+        return Module(index,rigid,basis)
 
 
 class Trace(torch.autograd.Function):
@@ -86,7 +97,7 @@ class Trace(torch.autograd.Function):
 
 class KernelSystem:
     """Fixed rays. Only the first surface, or single mirror, is trainable."""
-    def __init__(self,m):
+    def __init__(self,m,*,rigid=False,basis=None):
         self.lens = m.lens
         self.loss = m.loss
         self.p,self.d = (t.contiguous() for t in m.rays)
@@ -97,13 +108,16 @@ class KernelSystem:
             raise ValueError('Full warps and the Experiment 10 field/color layout required')
         self.cfg = (torch.cat([v.flatten() for v in (*m.faces,*m.indices_ratio)]
                               +[v[2:] for v in m.shifts]) if self.lens else m.c.new_zeros(1))
-        self.module = module(self.p.device.index)
+        self.module = module(self.p.device.index,rigid,basis)
 
     def tag(self,c):
         return ('lens' if self.lens else 'xy')+('_bs' if c.ndim==2 else '')
 
+    def shapes(self):
+        return ((6 if self.lens else 66,),(64,64))
+
     def evaluate(self,c,save):
-        if (c.shape not in ((6 if self.lens else 66,),(64,64)) or c.device!=self.p.device
+        if (c.shape not in self.shapes() or c.device!=self.p.device
                 or c.dtype!=torch.float64 or not c.is_contiguous()
                 or torch.cuda.current_device()!=c.device.index):
             raise ValueError('Expected contiguous coefficients on the active device')
@@ -116,3 +130,19 @@ class KernelSystem:
         if torch.is_grad_enabled() and c.requires_grad:
             return Trace.apply(c,self)
         return self.evaluate(c,False)[0]
+
+
+class MultiLens(KernelSystem):
+    """Train a prefix of the six surfaces. Remaining surfaces stay analytic."""
+    def __init__(self,m,count):
+        if not m.lens or type(count) is not int or not 1<=count<=6:
+            raise ValueError('Expected one to six lens surfaces')
+        super().__init__(m)
+        self.active = count
+        self.cfg = torch.cat((self.cfg,self.cfg.new_tensor([count])))
+
+    def tag(self,c):
+        return 'multi_bs' if c.ndim==3 else 'multi'
+
+    def shapes(self):
+        return ((self.active,6),(self.active,64,64))

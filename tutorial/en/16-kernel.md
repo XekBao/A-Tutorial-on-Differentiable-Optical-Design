@@ -79,4 +79,4 @@ True
 
 **Answer** Read row one, column three, about 0.179591. Replay reuses the operations. The order of atomic additions across rays can still affect the last digits of the total gradient.
 
-[Previous](15-gpu.md) · [Kernel](../../trace_kernel.cu) · [Interface](../../kernel_trace.py) · [Contents](README.md)
+[Previous](15-gpu.md) · [Kernel](../../trace_kernel.cu) · [Interface](../../kernel_trace.py) · [Contents](README.md) · [Next](17-variable.md)
