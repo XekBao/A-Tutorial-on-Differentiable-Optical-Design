@@ -84,4 +84,4 @@ $$
 
 **答案**　这次足够。更新处方后应再次核对。上式适用于线性 XY 系数表。非球面的圆锥项是非线性的，代码会重新计算矢高并穿过投影反传。
 
-[上一章](13-fit.md) · [实现](../../trace_compare.py) · [测量](../../run_trace_compare.py) · [目录](README.md)
+[上一章](13-fit.md) · [实现](../../trace_compare.py) · [测量](../../run_trace_compare.py) · [目录](README.md) · [下一章](15-gpu.md)

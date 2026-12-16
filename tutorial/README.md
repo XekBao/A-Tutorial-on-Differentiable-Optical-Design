@@ -17,5 +17,7 @@
 | [12　4,096 个控制点的梯度](zh-CN/12-scaling.md) | [12 · Gradients for 4,096 controls](en/12-scaling.md) |
 | [13　从解析面拟合控制矩阵](zh-CN/13-fit.md) | [13 · Fitting analytic surfaces](en/13-fit.md) |
 | [14　相同设计参数下的反传](zh-CN/14-compare.md) | [14 · Comparing gradients in the same coordinates](en/14-compare.md) |
+| [15　GPU 追迹与反传计时](zh-CN/15-gpu.md) | [15 · Timing GPU tracing and gradients](en/15-gpu.md) |
+| [16　手写 CUDA 反传](zh-CN/16-kernel.md) | [16 · Handwritten CUDA backward pass](en/16-kernel.md) |
 
 [实验与报告 / Experiments and reports](../README.md) · [双语示例检查 / Bilingual example checker](check.py)

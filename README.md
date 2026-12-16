@@ -13,6 +13,16 @@
 | 07 | [五种梯度方法的规模对比](reports/07-scaling.md) | 6 到 4,096 个变量，比较完整梯度、存储与优化后的采样误差 | [梯度数据](reports/data/scaling.json) |
 | 08 | [B-Spline 拟合非球面和自由曲面](reports/08-fit.md) | 比较六档控制网格的面形、法线和像面落点偏差 | [拟合数据](reports/data/fit.json) |
 | 09 | [同精度解析面与样条面追迹](reports/09-compare.md) | 对比纯前向、建图前向、反向和同参数梯度 | [追迹数据](reports/data/trace_compare.json) |
+| 10 | [GPU 上的解析面与 B-Spline](reports/10-gpu.md) | RTX 4090 Laptop 上比较常规执行与 CUDA Graph 回放 | [GPU 数据](reports/data/gpu_trace.json) |
+| 11 | [手写 CUDA 追迹与反传](reports/11-kernel.md) | PyTorch 与手写内核在常规执行和 CUDA Graph 下的性能与梯度 | [计时](reports/data/kernel.json) · [差分](reports/data/kernel_fd.json) |
+
+## 运行实验 11
+
+使用实验 10 的 CUDA 环境，依次运行 `run_kernel.py` 和 `kernel_fd.py`。参阅[中文第 16 章](tutorial/zh-CN/16-kernel.md)和 [Chapter 16](tutorial/en/16-kernel.md)。
+
+## 运行实验 10
+
+本实验需要 CUDA 版 PyTorch。按[报告中的安装与复现命令](reports/10-gpu.md)运行 `run_gpu_trace.py`。参阅[中文第 15 章](tutorial/zh-CN/15-gpu.md)和 [Chapter 15](tutorial/en/15-gpu.md)。
 
 ## 运行实验 09
 

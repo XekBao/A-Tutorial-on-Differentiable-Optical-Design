@@ -84,4 +84,4 @@ Use the same launches and fixed target. The outputs are two target RMS values in
 
 **Answer** Yes at this design. Check again after updates. The linear table formula applies to XY coefficients. The asphere has a nonlinear conic term, so the code recomputes its sag and differentiates through the projection.
 
-[Previous](13-fit.md) · [Implementation](../../trace_compare.py) · [Measurements](../../run_trace_compare.py) · [Contents](README.md)
+[Previous](13-fit.md) · [Implementation](../../trace_compare.py) · [Measurements](../../run_trace_compare.py) · [Contents](README.md) · [Next](15-gpu.md)
